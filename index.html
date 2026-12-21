@@ -43,7 +43,6 @@ const CONFIG = {
   balcClear: 500,         // 발코니 창(문) 앞에 비워 둘 깊이
   minRun: 600,            // 이보다 짧은 벽에는 장을 놓지 않음
   minLen: 300,            // 손으로 줄이거나 끼워 넣을 때의 가장 짧은 장
-  dropLen: 1800,          // 상자에서 끌어다 놓은 장의 처음 길이 (빈자리가 짧으면 그만큼)
   midDoor: 120,           // 중문 문틀 두께 (3연동 슬라이딩 예시) — 이 자리에는 장을 놓지 않음
   bedPass: 600,           // 드레스룸으로 들어가는 자리 앞에 침대를 놓지 않을 깊이
   snapPx: 16              // 이 거리(화면 px) 안에 들어오면 착 달라붙음
@@ -53,14 +52,15 @@ const CONFIG = {
    가구 규격
    depth 깊이 · open 문을 열 때 앞에 필요한 자리 · side 양 끝 마감판(한쪽)
    unitMax 문 한 짝(또는 한 칸) 최대 폭 · minCount 최소 짝수
+   def 상자에서 끌어다 놓을 때의 기본 폭 (빈자리가 짧으면 그만큼)
    ===================================================================== */
 const FURNITURE_PRESETS = {
   kinds: {
-    hinged:  { label: "여닫이",  depth: 600, open: 550, side: 30, unitMax: 500,  minCount: 1, unit: "짝", feel: "수납 많음" },
-    sliding: { label: "슬라이딩", depth: 650, open: 0,   side: 30, unitMax: 1200, minCount: 2, unit: "짝", feel: "좁은 통로" },
-    open:    { label: "오픈장",  depth: 550, open: 0,   side: 0,  unitMax: 900,  minCount: 1, unit: "칸", feel: "문 없는 장" },
-    system:  { label: "시스템장", depth: 500, open: 0,   side: 0,  unitMax: 900,  minCount: 1, unit: "칸", feel: "기둥+선반" },
-    shelf:   { label: "선반장",  depth: 400, open: 0,   side: 0,  unitMax: 900,  minCount: 1, unit: "칸", feel: "접는 옷·가방" }
+    hinged:  { label: "여닫이",  def: 1000, depth: 600, open: 550, side: 30, unitMax: 500,  minCount: 1, unit: "짝", feel: "수납 많음" },
+    sliding: { label: "슬라이딩", def: 1800, depth: 650, open: 0,   side: 30, unitMax: 1200, minCount: 2, unit: "짝", feel: "좁은 통로" },
+    open:    { label: "오픈장",  def: 900, depth: 550, open: 0,   side: 0,  unitMax: 900,  minCount: 1, unit: "칸", feel: "문 없는 장" },
+    system:  { label: "시스템장", def: 900, depth: 500, open: 0,   side: 0,  unitMax: 900,  minCount: 1, unit: "칸", feel: "기둥+선반" },
+    shelf:   { label: "선반장",  def: 900, depth: 400, open: 0,   side: 0,  unitMax: 900,  minCount: 1, unit: "칸", feel: "접는 옷·가방" }
   },
   // 드레스룸 11자(양쪽) 조합 비교표에 나오는 순서: [긴 쪽 벽, 맞은편 벽]
   pairs: [["system", "system"], ["system", "shelf"], ["hinged", "shelf"], ["hinged", "system"], ["sliding", "shelf"], ["hinged", "hinged"]],
@@ -622,7 +622,7 @@ const ROOM_ORDER = ["안방+드레스룸", "침실1", "침실2", "알파룸"];
   .tools .zoom span{position:absolute;left:0;right:0;bottom:6px;text-align:center;pointer-events:none}
   .verdict .edit-btn{margin-left:auto}
   .pal-t.bed-t{margin-top:10px}.pal-t[hidden]{display:none}
-  .pal-g[hidden]{display:none}
+  .pal-g[hidden],.pal-g [hidden]{display:none}
   .pal-g.beds i{width:18px;height:14px}
   .stage,.pal{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
   .stage{touch-action:pan-y}.stage.zoomed,.stage.zoomed *{touch-action:none}.stage.zoomed{cursor:grab}
@@ -635,11 +635,17 @@ const ROOM_ORDER = ["안방+드레스룸", "침실1", "침실2", "알파룸"];
   .pal{position:relative;margin:10px 14px 0;padding:8px;border:1px dashed #b9c6d2;border-radius:12px;background:#fbfcfd}
   .pal-t{font-size:12.5px;font-weight:700;color:var(--ink2);margin:0 2px 6px}
   .pal-t em{font-style:normal;font-weight:500;color:var(--ink3)}
+  .to-top.off{display:none}
+  .pal-h{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .pal-h span{white-space:nowrap}
+  .pal-h button{flex:none;min-height:34px;padding:0 11px;border-radius:9px;border:1px solid var(--line);background:#fff;font-size:12.5px;font-weight:700;cursor:pointer}
   .pal-g{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
   .pal-g button{min-height:44px;border-radius:10px;border:1px solid var(--line);background:#fff;font-size:12.5px;font-weight:700;padding:3px 0;line-height:1.2;cursor:pointer}
   .pal-g [data-add]{cursor:grab;touch-action:none}
   .pal-g i{display:block;width:28px;height:9px;margin:0 auto 4px;border:1px solid #8a7d69;border-radius:2px}
-  .pal-g button:disabled{color:#a4adb9;background:var(--soft);cursor:default}
+  .pal-g small{display:block;font-size:11px;font-weight:500;color:var(--ink3);margin-top:1px}
+  .pal-g .mid-i{height:7px;background:#eef4f8;border-color:#2c6e8f;border-width:1.5px;margin-top:1px}
+  .pal-h button:disabled{color:#a4adb9;background:var(--soft);cursor:default}
   .pal-x{position:absolute;inset:-1px;display:none;align-items:center;justify-content:center;border-radius:12px;border:2px dashed #d08b83;background:rgba(252,235,232,.96);color:var(--bad);font-weight:700;font-size:14px}
   .pal.trash .pal-x{display:flex}
   .pal.hot .pal-x{background:var(--bad);color:#fff;border-color:var(--bad)}
@@ -839,8 +845,8 @@ const ROOM_ORDER = ["안방+드레스룸", "침실1", "침실2", "알파룸"];
     <div class="stage" id="stage"></div>
     <div class="pickbar" id="pickbar" hidden><span id="pickName"></span><button type="button" class="edit-btn" id="sizeGo">크기 고치기</button></div>
     <div class="pal" id="pal">
-      <div class="pal-t">끌어다 놓기 <em>· 벽으로 끌면 달라붙습니다</em></div>
-      <div class="pal-g" id="palGrid"><button type="button" id="undoBtn" disabled>↶ 되돌리기</button></div>
+      <div class="pal-t pal-h"><span>끌어다 놓기 <em>· 기본 크기로 붙어요</em></span><button type="button" id="undoBtn" disabled>↶ 되돌리기</button></div>
+      <div class="pal-g" id="palGrid"></div>
       <div class="pal-t bed-t">안방 침대 <em>· 두 개도 놓을 수 있어요</em></div>
       <div class="pal-g beds" id="palBeds"></div>
       <div class="pal-x" aria-hidden="true">여기로 끌어오면 뺍니다</div>
@@ -1015,6 +1021,7 @@ const PLAN_IMG = {"66A":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wBD
   const hit = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.d && b.y < a.y + a.d;
   const along = (R, k, r) => { const z = zoneOf(R, k); return isH(k) ? [r.x - z.x, r.x - z.x + r.w] : [r.y - z.y, r.y - z.y + r.d]; };
   // c.w 폭(침대·파우더장·스타일러) · c.dp 깊이 · c.ht 높이 · c.ew 함께 넣은 칸의 폭 — 직접 고친 값이 있으면 그 값
+  const defOf = (kind) => kindOf(kind).def || kindOf(kind).width;       // 끌어다 놓을 때의 기본 폭
   const kOf = (c) => { const K = kindOf(c.kind); return c.w || c.dp ? Object.assign({}, K, K.fixed && c.w ? { width: c.w } : {}, c.dp ? { depth: c.dp } : {}) : K; };
   const exW = (c, k) => (c.ew && c.ew[k]) || EXTRAS[k].width;
   const midBox = (R) => (R.mid ? [{ x: R.mid.x, y: R.mid.y - CONFIG.midDoor / 2, w: R.mid.len, d: CONFIG.midDoor }] : []);
@@ -1294,7 +1301,7 @@ const PLAN_IMG = {"66A":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wBD
   function squeeze(R, conf, n, first, side) {
     const K = kOf(n), hosts = conf.items.filter((i) => i.wall === n.wall && KINDS[i.kind]).sort((a, b) => (b.id === first) - (a.id === first) || b.len - a.len), drop = (items) => layout(R, { items }).reduce((s, i) => s + (i.dropped || []).length, 0), d0 = drop(conf.items);
     for (const h of hosts) {
-      const room = h.len - lenMin(h), need = K.fixed ? K.width : Math.min(room, CONFIG.dropLen, Math.max(CONFIG.minLen, Math.floor(h.len / 20) * 10));
+      const room = h.len - lenMin(h), need = K.fixed ? K.width : Math.min(room, defOf(n.kind), Math.max(CONFIG.minLen, Math.floor(h.len / 20) * 10));
       if (room < need || need < CONFIG.minLen) continue;
       for (const s of side === "a" ? ["a", "b"] : ["b", "a"]) {
         const H = Object.assign({}, h, { len: h.len - need }), N = Object.assign({}, n, { len: need, pos: s === "a" ? h.pos : h.pos + h.len - need }); if (s === "a") H.pos += need;
@@ -1969,6 +1976,7 @@ const PLAN_IMG = {"66A":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wBD
     if (!seen(R, conf.sel)) { const had = conf.items.find((i) => seen(R, i.wall) && !BEDS[i.kind]) || conf.items.find((i) => seen(R, i.wall)), z = R.zones.findIndex((q) => seenZ(R, q)); pick(conf, had ? had.wall : z + R.zones[z].pref); }
     const items = layout(R, conf);
     $("palBeds").hidden = document.querySelector(".bed-t").hidden = !visK(R).some((k) => bedWall(R, k));
+    document.querySelectorAll("[data-def]").forEach((e) => { e.textContent = fmt(defOf(e.dataset.def)); }); $("palMid").hidden = !curRoom().suite;
     $("undoBtn").disabled = !(S.hist[keyOf(S.type, S.room)] || []).length;
     renderStage(R, items, conf); renderControls(R, items, conf); renderPairs(R, conf); renderCompare(R, conf); renderSpec(R, items); renderMeasure(R, items, conf); renderNav();
     const h = "#" + encodeURIComponent(S.type) + "/" + encodeURIComponent(here());
@@ -2089,6 +2097,12 @@ const PLAN_IMG = {"66A":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wBD
   const oppEdges = (laid, k) => laid.filter((i) => !i.none && i.wall === k.slice(0, -1) + OPP[dirOf(k)]).flatMap((i) => [i.s, i.s + i.len]);
   const eul = (s) => s + ((s.charCodeAt(s.length - 1) - 44032) % 28 ? "을" : "를");
   function addByTap(kind) {        // 상자의 장을 끌지 않고 누르기만 했을 때: 고른 벽 빈자리에 붙임
+    if (kind === "mid") {
+      const conf = confOf(), k = keyOf(S.type, S.room);
+      if (conf.mid) return toast("중문은 이미 달려 있어요 · 도면에서 끌어 옮기세요");
+      remember(conf); if (setMid(conf, 0)) return toast("중문을 달았어요 · 끌어서 옮길 수 있어요");
+      S.conf[k] = JSON.parse(S.hist[k].pop()); return toast("중문 자리에 있는 가구를 먼저 옮겨 주세요");
+    }
     const R = curRoom(), conf = confOf(), n = newCloset(R, conf.sel, kind), work = freeze(R, cloneConf(conf));
     if (BEDS[kind]) {
       const before = JSON.stringify(conf), had = work.items.filter((i) => BEDS[i.kind]);
@@ -2098,7 +2112,7 @@ const PLAN_IMG = {"66A":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wBD
       return toast(had.length ? "침대 " + (had.length + 1) + "개를 놓았어요" : kindOf(kind).label + "를 놓았어요 · 끌어서 옮길 수 있어요");
     }
     const nm = eul(kindOf(kind).label.replace(" 자리", "")), mods = layout(R, work).flatMap((i) => i.mods), done = (items, m) => { remember(conf); conf.items = items; conf.id = n.id; conf.sel = n.wall; freeze(R, conf); toast(m); };
-    const put = (k, min) => { const g = freeRun(R, k, depOf(n), mods); if (g.len < min) return false; n.wall = k; n.pos = g.s; n.len = Math.min(g.len, KINDS[kind] ? CONFIG.dropLen : minOf(n)); return true; };
+    const put = (k, min) => { const g = freeRun(R, k, depOf(n), mods); if (g.len < min) return false; n.wall = k; n.pos = g.s; n.len = Math.min(g.len, defOf(kind)); return true; };
     if (put(conf.sel, minOf(n))) return done(work.items.concat(n), nm + " 빈자리에 붙였어요");
     const items = squeeze(R, work, n, conf.id, "b"); if (items) return done(items, "옆 장을 줄이고 " + nm + " 놓았어요");
     const other = visK(R).map((k) => [k, freeRun(R, k, depOf(n), mods).len]).filter(([, l]) => l >= Math.max(CONFIG.minRun, minOf(n))).sort((a, b) => b[1] - a[1])[0];
@@ -2127,14 +2141,14 @@ const PLAN_IMG = {"66A":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wBD
     else if (it) dragStart(e, { mode: "move", id: Number(it.dataset.item), el: stage });
     else if (S.z.k > 1.01) dragStart(e, { mode: "pan", el: stage, zx: S.z.x, zy: S.z.y });
   });
-  pal.addEventListener("pointerdown", (e) => { const b = e.target.closest("[data-add]"); if (b) dragStart(e, { mode: "new", kind: b.dataset.add, el: pal }); });
+  pal.addEventListener("pointerdown", (e) => { const b = e.target.closest("[data-add]"); if (b) dragStart(e, b.dataset.add === "mid" ? { mode: "mid", fresh: true, el: pal } : { mode: "new", kind: b.dataset.add, el: pal }); });
   [stage, pal].forEach((el) => el.addEventListener("touchmove", (e) => { if ((D || P2 || e.touches.length > 1) && e.cancelable) e.preventDefault(); }, { passive: false }));
   stage.addEventListener("touchstart", (e) => { if (e.touches.length > 1 && e.cancelable) e.preventDefault(); }, { passive: false });
   stage.addEventListener("gesturestart", (e) => e.preventDefault());
   stage.addEventListener("wheel", (e) => { if (!e.ctrlKey) return; e.preventDefault(); zoomTo(S.z.k * Math.exp(-e.deltaY * .006), e.clientX, e.clientY); }, { passive: false });
 
   function dragOn() {
-    if (D.mode === "new" && S.sizes) { S.sizes = false; render(); }
+    if ((D.mode === "new" || D.fresh) && S.sizes) { S.sizes = false; render(); }
     if (D.mode === "pan") { D.on = true; document.body.classList.add("dragging"); try { D.el.setPointerCapture(D.pid); } catch (e) { /* 이미 떨어짐 */ } return; }
     if (D.mode === "spin") {
       D.on = true; D.R = curRoom(); D.items = layout(D.R, confOf()).filter((i) => seen(D.R, i.wall)); document.body.classList.add("dragging");
@@ -2147,10 +2161,11 @@ const PLAN_IMG = {"66A":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wBD
     try { D.el.setPointerCapture(D.pid); } catch (e) { /* 이미 떨어짐 */ }
     const m = stage.querySelector("svg > g").getScreenCTM(); D.inv = m.inverse(); D.u = 1 / Math.hypot(m.a, m.b);       // u = 화면 1px 의 mm
     if (D.mode === "mid") {        // 끊어진 장을 이어 놓은 상태에서 시작해, 옮긴 자리에서 다시 나눈다
-      D.up0 = work.mid.up; D.p0 = new DOMPoint(D.x0, D.y0).matrixTransform(D.inv); uncut(R, work); D.spots = midSpots(work.items);
-      pal.classList.add("trash"); ghost.hidden = true; return;
+      if (D.fresh) { D.up0 = R.zones[R.zones.length - 1].y; D.p0 = { y: 0 }; } else { D.up0 = work.mid.up; D.p0 = new DOMPoint(D.x0, D.y0).matrixTransform(D.inv); }
+      uncut(R, work); D.spots = midSpots(work.items);
+      if (!D.fresh) pal.classList.add("trash"); ghost.textContent = "중문"; ghost.hidden = !D.fresh; return;
     }
-    if (D.mode === "new") { D.c = Object.assign(newCloset(R, work.sel, D.kind), { len: CONFIG.dropLen }); D.want = kindOf(D.kind).fixed ? kindOf(D.kind).width : CONFIG.dropLen; D.ratio = .5; }
+    if (D.mode === "new") { D.c = Object.assign(newCloset(R, work.sel, D.kind), { len: defOf(D.kind) }); D.want = defOf(D.kind); D.ratio = .5; }
     else { D.c = touch(work.items.find((i) => i.id === D.id)); D.want = D.c.len; }
     D.rest = work.items.filter((i) => i !== D.c); D.laid = layout(R, { items: D.rest }); D.mods = D.laid.flatMap((i) => i.mods);
     if (D.mode !== "new") {
@@ -2176,7 +2191,11 @@ const PLAN_IMG = {"66A":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wBD
     if (D.mode === "pan") { const r = stage.getBoundingClientRect(); S.z.x = D.zx - (D.last.clientX - D.x0) / r.width / S.z.k; S.z.y = D.zy - (D.last.clientY - D.y0) / r.height / S.z.k; applyZoom(); return; }
     if (D.mode === "mid") {
       const q = new DOMPoint(D.last.clientX, D.last.clientY).matrixTransform(D.inv), want = D.up0 + D.p0.y - q.y, close = (l) => l.reduce((a, v) => (Math.abs(v - want) < Math.abs(a - want) ? v : a), Infinity), W = D.work;
-      const gone = inBox(pal, D.last), st = close(D.spots.stick), up = Math.abs(st - want) < CONFIG.snapPx * D.u ? st : close(D.spots.list);
+      if (D.fresh) {
+        ghost.style.transform = `translate(${D.last.clientX}px,${D.last.clientY - 46}px) translateX(-50%)`;
+        if (!inBox(stage, D.last)) { D.drop = null; const cf = confOf(); renderStage(D.R, layout(D.R, cf), cf); return; }
+      }
+      const gone = !D.fresh && inBox(pal, D.last), st = close(D.spots.stick), up = Math.abs(st - want) < CONFIG.snapPx * D.u ? st : close(D.spots.list);
       pal.classList.toggle("hot", gone);
       if (!gone && !isFinite(up)) return;
       const v = { sel: W.sel, id: W.id, items: W.items.map((i) => Object.assign({}, i)), mid: gone ? null : { up } }, Q = curRoom(v);
@@ -2251,11 +2270,12 @@ const PLAN_IMG = {"66A":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wBD
     if (ok && d.drop) {
       const conf = confOf(); remember(conf);
       conf.items = d.drop.items; conf.sel = d.drop.sel; conf.id = d.drop.id; if (d.drop.isMid) conf.mid = d.drop.mid; freeze(curRoom(), conf);
-      if (d.drop.isMid) { if (!conf.items.some((i) => i.id === conf.id)) pick(conf, conf.sel); if (d.drop.gone) toast("중문을 뺐어요 · 되돌리기로 다시 놓을 수 있어요"); }
+      if (d.drop.isMid) { if (!conf.items.some((i) => i.id === conf.id)) pick(conf, conf.sel); if (d.drop.gone) toast("중문을 뺐어요 · 되돌리기로 다시 놓을 수 있어요"); else if (d.fresh) toast("중문을 달았어요 · 끌어서 옮길 수 있어요"); }
       else if (d.drop.gone) { pick(conf, conf.sel); toast((d.bed ? "침대를" : "장을") + " 뺐어요 · 되돌리기로 다시 놓을 수 있어요"); }
       else if (d.drop.split) toast("옆 장을 줄이고 끼워 넣었어요");
       else if (d.drop.cutTo) toast(`빈자리에 맞춰 ${plain(d.drop.cutTo)}로 줄였어요`);
-    } else if (ok && d.mode === "new" && inBox(stage, d.last)) toast(d.bed ? "침대 놓을 자리가 없어요. 안방 장을 줄여 보세요" : "놓을 빈자리가 없어요. 놓아 둔 가구는 그대로예요. 다른 장을 줄여 보세요");
+    } else if (ok && d.fresh && inBox(stage, d.last)) toast("중문 달 자리가 없어요. 놓아 둔 가구를 먼저 옮겨 주세요");
+    else if (ok && d.mode === "new" && inBox(stage, d.last)) toast(d.bed ? "침대 놓을 자리가 없어요. 안방 장을 줄여 보세요" : "놓을 빈자리가 없어요. 놓아 둔 가구는 그대로예요. 다른 장을 줄여 보세요");
     render();
   }
   document.addEventListener("pointermove", (e) => {
@@ -2276,7 +2296,7 @@ const PLAN_IMG = {"66A":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wBD
   document.addEventListener("pointercancel", (e) => { if (D && e.pointerId === D.pid) dragEnd(false); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && D) dragEnd(false); });
   const chips = (o) => Object.entries(o).map(([k, K]) => `<button type="button" data-add="${k}"><i style="background:${COL[k]}"></i>${esc(K.label.replace(/ (자리|침대)$/, ""))}</button>`).join("");
-  $("palGrid").insertAdjacentHTML("afterbegin", chips(Object.assign({}, KINDS, EXTRAS))); $("palBeds").innerHTML = chips(BEDS);
+  $("palGrid").innerHTML = chips(Object.assign({}, KINDS, EXTRAS)).replace(/data-add="(\w+)"(.*?)<\/button>/g, 'data-add="$1"$2<small class="num" data-def="$1"></small></button>') + '<button type="button" data-add="mid" id="palMid"><i class="mid-i"></i>중문<small>3연동</small></button>'; $("palBeds").innerHTML = chips(BEDS);
 
   $("copyBtn").addEventListener("click", () => {
     const R = curRoom(), text = layout(R, confOf()).filter((i) => !i.none && !i.K.bed && seen(R, i.wall)).map((i) => specText(R, i)).join("\n") + (S.mir ? "\n(좌우 반전한 집 기준)" : "");
@@ -2413,6 +2433,7 @@ const PLAN_IMG = {"66A":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wBD
     const show = !en.isIntersecting && en.boundingClientRect.top < 0;
     $("mini").classList.toggle("show", show); $("mini").setAttribute("aria-hidden", String(!show)); $("toTop").hidden = !show;
   }).observe($("picker"));
+  if ("IntersectionObserver" in window) new IntersectionObserver(([en]) => $("toTop").classList.toggle("off", en.isIntersecting), { rootMargin: "-70% 0px 0px 0px" }).observe($("pal"));      // 끌어다 놓는 칸을 가리지 않게
 
   /* ---------- 고정 문구 ---------- */
   $("pcLink").href = CONFIG.plannerUrl;
