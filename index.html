@@ -46,7 +46,8 @@ const CONFIG = {
   balcClear: 500,         // 발코니 창(문) 앞에 비워 둘 깊이
   minRun: 600,            // 이보다 짧은 벽에는 장을 놓지 않음
   minLen: 300,            // 손으로 줄이거나 끼워 넣을 때의 가장 짧은 장
-  midDoor: 120,           // 중문 문틀 두께 (3연동 슬라이딩 예시) — 이 자리에는 장을 놓지 않음
+  midDoor: 120,           // 중문 문틀 두께 (예시) — 이 자리에는 장을 놓지 않음
+  midPass: { ok: 650, min: 550 },   // 중문을 지나는 폭: ok 이상 여유 / min 이상 보통
   bedPass: 600,           // 드레스룸으로 들어가는 자리 앞에 침대를 놓지 않을 깊이
   snapPx: 16              // 이 거리(화면 px) 안에 들어오면 착 달라붙음
 };
@@ -676,12 +677,15 @@ const ROOM_ORDER = ["안방+드레스룸", "침실1", "침실2", "알파룸"];
   .pal-g [data-add]{cursor:grab;touch-action:none}
   .pal-g i{display:block;width:28px;height:9px;margin:0 auto 4px;border:1px solid #8a7d69;border-radius:2px}
   .pal-g small{display:block;font-size:11px;font-weight:500;color:var(--ink3);margin-top:1px}
+  #palMids button{padding:6px 0 5px}#palMids svg{display:block;width:48px;height:20px;margin:0 auto 3px}#palMids button.on{border-color:var(--accent);background:var(--accent-soft);color:var(--accent-ink)}
+  .fr-dot{display:inline-block;width:11px;height:11px;border-radius:50%;border:1px solid rgba(28,38,53,.35);margin-right:4px;vertical-align:-1px}
+  .mid-two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.mid-two.solo{grid-template-columns:1fr}
   .pal-g .mid-i{height:7px;background:#eef4f8;border-color:#2c6e8f;border-width:1.5px;margin-top:1px}
   .pal-h button:disabled{color:#a4adb9;background:var(--soft);cursor:default}
   .pal-x{position:absolute;inset:-1px;display:none;align-items:center;justify-content:center;border-radius:12px;border:2px dashed #d08b83;background:rgba(252,235,232,.96);color:var(--bad);font-weight:700;font-size:14px}
   .pal.trash .pal-x{display:flex}
-  .pal-tabs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;margin-bottom:8px;padding:3px;border-radius:11px;background:#eef2f5}
-  .pal-tabs button{min-height:38px;border:0;border-radius:8px;background:none;font-size:13px;font-weight:700;color:var(--ink2);cursor:pointer;padding:0;letter-spacing:-.02em}
+  .pal-tabs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(max-content,1fr);gap:3px;margin-bottom:8px;padding:3px;border-radius:11px;background:#eef2f5}
+  .pal-tabs button{min-height:38px;border:0;border-radius:8px;background:none;font-size:12.8px;font-weight:700;color:var(--ink2);cursor:pointer;padding:0;letter-spacing:-.02em}
   .pal-tabs button[aria-selected="true"]{background:#fff;color:var(--accent-ink);box-shadow:0 1px 3px rgba(28,38,53,.16)}
   .pal-g.g3{grid-template-columns:repeat(3,1fr)}.pal-g.g2{grid-template-columns:1fr 1fr}
   .pal-n{margin:7px 2px 0;font-size:12px;color:var(--ink3)}
@@ -900,8 +904,9 @@ const ROOM_ORDER = ["안방+드레스룸", "침실1", "침실2", "알파룸"];
     <div class="pickbar" id="pickbar" hidden><span id="pickName"></span><button type="button" class="edit-btn" id="sizeGo">크기 고치기</button></div>
     <div class="pal" id="pal">
       <div class="pal-t pal-h"><span>끌어다 놓기 <em>· 기본 크기로 붙어요</em></span><button type="button" id="undoBtn" disabled>↶ 되돌리기</button></div>
-      <div class="pal-tabs" role="tablist" aria-label="놓을 것 고르기"><button type="button" role="tab" data-tab="closet">붙박이장</button><button type="button" role="tab" data-tab="bed">침대</button><button type="button" role="tab" data-tab="more">가구</button><button type="button" role="tab" data-tab="free">소품</button><button type="button" role="tab" data-tab="who">사람</button></div>
+      <div class="pal-tabs" role="tablist" aria-label="놓을 것 고르기"><button type="button" role="tab" data-tab="closet">붙박이장</button><button type="button" role="tab" data-tab="mid">중문</button><button type="button" role="tab" data-tab="bed">침대</button><button type="button" role="tab" data-tab="more">가구</button><button type="button" role="tab" data-tab="free">소품</button><button type="button" role="tab" data-tab="who">사람</button></div>
       <div class="pal-g" id="palGrid" data-pane="closet"></div>
+      <div data-pane="mid" hidden><div class="pal-g g3" id="palMids"></div><p class="pal-n">드레스룸 입구에 하나 답니다. 달린 뒤 다른 종류를 누르면 그 자리에서 바로 바뀌어요.</p></div>
       <div data-pane="bed" hidden><div class="pal-g beds" id="palBeds"></div><p class="pal-n">안방에 놓입니다. 한 번 더 누르면 두 개도 놓을 수 있어요.</p></div>
       <div data-pane="more" hidden><div class="pal-g g3" id="palMore"></div><p class="pal-n">벽에 붙는 가구예요. 크기는 예시라 놓은 뒤 고칠 수 있어요.</p></div>
       <div data-pane="free" hidden><div class="pal-g g3" id="palFree"></div><p class="pal-n">아무 데나 놓고 ↻로 돌려요.</p></div>
@@ -5066,6 +5071,39 @@ function wallSeg(z, w, a, b, ops, H, ext) { // 벽 한 토막. s = 벽을 따라
   const G = new THREE.Group(), F = bake3(full), L = bake3(low); G.add(F, L); const mid = (a + b) / 2, n = IN3[w];
   return { G, full: F, n, x: horiz ? z.x + mid : w === "W" ? z.x : z.x + z.w, z: horiz ? (w === "N" ? z.y : z.y + z.d) : z.y + mid };
 }
+const drawMoru = (x, w, h) => { const n = 16, s = w / n; for (let i = 0; i < n; i++) { const g = x.createLinearGradient(i * s, 0, (i + 1) * s, 0); g.addColorStop(0, "#9fb0b4"); g.addColorStop(.28, "#ffffff"); g.addColorStop(.62, "#dfe9ea"); g.addColorStop(1, "#8b9da2"); x.fillStyle = g; x.fillRect(i * s, 0, s + 1, h); } };
+const matMoru = () => { const m = mt3("moru", { color: "#eef4f4", map: tex3("moru", 512, 8, [.32, 1], drawMoru), transparent: true, opacity: .62, roughness: .22, metalness: .05, envMapIntensity: 1.2, depthWrite: false }); m.userData.noCast = true; return m; };
+// 문짝은 끝(경첩)을 원점으로 세우고 돌린다. 네모 하나하나는 m 단위
+function midDoor(D, H, m) {
+  const T = THREE, d = new T.Group(), x0 = M(D.x), y0 = M(D.y), L = M(D.len), h = 2.2, warm = mood === MOOD.white || mood === MOOD.greige;
+  const fr = D.fr === "white" ? matPaint("#f3f3f0", .35) : D.fr === "black" ? matPaint("#26282b", .4) : D.fr === "wood" ? matWood("#c69a68") : D.fr === "gold" ? matMetal("#c3aa84") : matMetal(warm ? "#d9dbdc" : "#3a3836");
+  const slat = D.fr === "white" ? matPaint("#efece5", .5) : D.fr === "black" ? matWood("#5a4636") : mood === MOOD.hotel || mood === MOOD.mid ? matWood("#8a5f41") : matWood("#cfa878"), panel = D.fr === "wood" ? matWood("#d3b183") : D.fr === "black" ? matPaint("#55585c", .5) : mood.door(), pull = D.fr === "black" ? matMetal("#8d9094") : matMetal("#33363a"), glass = matGlass(), moru = matMoru();
+  const put = (p) => { const g = new T.Group(), yy = M(p.y); g.position.set(M(p.x), 0, yy); g.rotation.y = -(p.ang || 0) * Math.PI / 180; d.add(g); return g; };
+  D.parts.forEach((p) => {
+    const g = put(p), w = M(p.w);
+    if (p.t === "wall") { boxAt3(g, 0, w, 0, H, -.055, .055, m.wall); boxAt3(g, 0, w, 0, .07, -.064, .064, m.bb, .003); boxAt3(g, 0, w, H, H + .003, -.055, .055, m.cap); return; }
+    if (p.t === "post") { boxAt3(g, 0, w, 0, h, -.03, .03, fr, .002); return; }
+    const t = .014, s = p.t === "pane" ? .026 : .032, y1 = h - .004, y2 = .012, solid = D.gl === "solid" && p.t !== "pane";
+    if (solid) boxAt3(g, .001, w - .001, y2, y1, -t, t, panel, .004);
+    else {
+      [[0, s], [w - s, w]].forEach(([a, b]) => boxAt3(g, a, b, y2, y1, -t, t, fr, .002)); [[y2, y2 + s * 1.5], [y1 - s, y1]].forEach(([a, b]) => boxAt3(g, s, w - s, a, b, -t, t, fr, .002));
+      const gm = D.gl === "moru" || D.gl === "solid" ? moru : glass; boxAt3(g, s - .003, w - s + .003, y2 + s, y1 - s + .003, -.003, .003, gm);
+      if (D.gl === "slat") { const n = Math.max(3, Math.round((w - 2 * s) / .042)), q = (w - 2 * s) / n; for (let i = 0; i < n; i++) { const c = s + q * (i + .5); boxAt3(g, c - .011, c + .011, y2 + s, y1 - s, -.013, .013, slat); } }
+    }
+    if (p.t === "leaf" && p.h) { const c = p.h === "a" ? .055 : w - .055, z = p.ang || D.k === "swing" || D.k === "duo" || D.k === "asym" ? .045 : .02; [-1, 1].forEach((k) => { boxAt3(g, c - .009, c + .009, .86, 1.24, k > 0 ? z - .012 : -z, k > 0 ? z : -z + .012, pull, .004); if (z > .03) [.9, 1.2].forEach((e) => boxAt3(g, c - .006, c + .006, e - .006, e + .006, k > 0 ? t : -z + .006, k > 0 ? z - .006 : -t, pull)); }); }
+  });
+  if (D.arch) {        // 둥근 아치 윗부분
+    const a = M(D.arch[0]), b = M(D.arch[1]), r = (b - a) / 2, c = (a + b) / 2, top = 2.2, y = top - r, o = .055, n = 40, P = [], N = [], U = [], tri = (A, B, C, nv) => { const u = [B[0] - A[0], B[1] - A[1], B[2] - A[2]], v = [C[0] - A[0], C[1] - A[1], C[2] - A[2]], k = (u[1] * v[2] - u[2] * v[1]) * nv[0] + (u[2] * v[0] - u[0] * v[2]) * nv[1] + (u[0] * v[1] - u[1] * v[0]) * nv[2]; (k >= 0 ? [A, B, C] : [A, C, B]).forEach((q) => { P.push(...q); N.push(...nv); U.push(q[0], q[1]); }); }, quad = (A, B, C, E, nv) => { tri(A, B, C, nv); tri(A, C, E, nv); };
+    for (let i = 0; i < n; i++) {
+      const t0 = Math.PI * (1 - i / n), t1 = Math.PI * (1 - (i + 1) / n), u0 = c + r * Math.cos(t0), u1 = c + r * Math.cos(t1), v0 = y + r * Math.sin(t0), v1 = y + r * Math.sin(t1), tm = (t0 + t1) / 2;
+      [-1, 1].forEach((k) => quad([u0, v0, y0 + k * o], [u1, v1, y0 + k * o], [u1, H, y0 + k * o], [u0, H, y0 + k * o], [0, 0, k])); quad([u0, v0, y0 - o], [u1, v1, y0 - o], [u1, v1, y0 + o], [u0, v0, y0 + o], [-Math.cos(tm), -Math.sin(tm), 0]);
+    }
+    d.add(new T.Mesh(geoOf3(P, N, U), m.wall)); boxAt3(d, a, b, H, H + .003, y0 - o, y0 + o, m.cap); return d;
+  }
+  boxAt3(d, x0, x0 + L, h, h + .06, y0 - .06, y0 + .06, fr, .004); boxAt3(d, x0, x0 + L, h + .06, H, y0 - .05, y0 + .05, m.wall); boxAt3(d, x0, x0 + L, H, H + .003, y0 - .05, y0 + .05, m.cap);
+  [[x0, x0 + .03], [x0 + L - .03, x0 + L]].forEach(([a, b]) => boxAt3(d, a, b, 0, h, y0 - .06, y0 + .06, fr, .003)); boxAt3(d, x0, x0 + L, .001, .006, y0 - .055, y0 + .055, fr);
+  return d;
+}
 function buildRoom(sc) {
   const { groups } = R3, T = THREE, m = mats3(), H = M(sc.H); ["base", "room", "ceil"].forEach((k) => clearGroup(groups[k])); R3.walls = [];
   const zs = sc.zones.map((z) => ({ x: M(z.x), y: M(z.y), w: M(z.w), d: M(z.d), op: z.op.map((o) => ({ ...o, at: M(o.at), len: M(o.len) })) }));
@@ -5085,13 +5123,8 @@ function buildRoom(sc) {
     const side = (e) => { const s = w === "N" || w === "S" ? (e ? "E" : "W") : (e ? "S" : "N"), near = (w === "N" || w === "W") ? 0 : 1, SL = s === "N" || s === "S" ? z.w : z.d; return z.op.some((o) => o.t === "open" && o.wall === s && (near ? o.at + o.len > SL - .02 : o.at < .02)) ? 0 : WT; };
     for (let i = 0; i < cuts.length; i += 2) { const a = cuts[i], b = cuts[i + 1]; if (b - a < .02) continue; const s = wallSeg(z, w, a, b, ops, H, [a < .01 ? side(0) : 0, b > L - .01 ? side(1) : 0]); R3.walls.push(s); groups.room.add(s.G); }
   }));
-  // 중문 (유리 3연동). 사람이 지나가면 열어 둔 모습
-  if (sc.mid) {
-    const d = new T.Group(), D = sc.mid, x = M(D.x), y = M(D.y), L = M(D.len), h = 2.2, fr = matMetal(mood === MOOD.white || mood === MOOD.greige ? "#d9dbdc" : "#3a3836"), gl = matGlass(), pw = L / 3 + .03;
-    boxAt3(d, x, x + L, h, h + .06, y - .06, y + .06, fr, .004); boxAt3(d, x, x + L, h + .06, H, y - .05, y + .05, m.wall); [[x, x + .03], [x + L - .03, x + L]].forEach(([a, b]) => boxAt3(d, a, b, 0, h, y - .06, y + .06, fr, .003)); boxAt3(d, x, x + L, .001, .006, y - .055, y + .055, fr);
-    for (let i = 0; i < 3; i++) { const u = D.open ? (D.open === "b" ? x + L - .03 - pw - i * .006 : x + .03 + i * .006) : x + .03 + i * (L - .06 - pw) / 2, o = y - .045 + i * .032; [[u, u + .028], [u + pw - .028, u + pw]].forEach(([a, b]) => boxAt3(d, a, b, .012, h, o, o + .026, fr, .002)); [[.012, .05], [h - .035, h]].forEach(([a, b]) => boxAt3(d, u, u + pw, a, b, o, o + .026, fr, .002)); boxAt3(d, u + .025, u + pw - .025, .045, h - .03, o + .01, o + .016, gl); }
-    groups.room.add(bake3(d));
-  }
+  // 중문: 앱이 나눠 준 문짝·고정창·가벽을 그대로 세운다 (사람이 지나가면 연 모습)
+  if (sc.mid) groups.room.add(bake3(midDoor(sc.mid, H, m)));
   // 천장과 등 (방 안에서 올려다볼 때만)
   const c = new T.Group(), CP = [], CN = [], CU = []; zs.forEach((z) => { [[z.x, z.y + z.d], [z.x, z.y], [z.x + z.w, z.y], [z.x, z.y + z.d], [z.x + z.w, z.y], [z.x + z.w, z.y + z.d]].forEach(([x, y]) => { CP.push(x, H, y); CN.push(0, -1, 0); CU.push(x, y); });
     const n = Math.max(1, Math.round(Math.max(z.w, z.d) / 1.7)); for (let i = 0; i < n; i++) { const t = (i + .5) / n, l = new T.Mesh(new T.CylinderGeometry(.055, .055, .01, 28), mt3("led", { color: "#fffaf0", emissive: "#fff2dc", emissiveIntensity: 2.4 })); l.position.set(z.x + (z.w > z.d ? z.w * t : z.w / 2), H - .004, z.y + (z.w > z.d ? z.d / 2 : z.d * t)); l.userData.keep = true; c.add(l); } });
@@ -5458,6 +5491,7 @@ return api;
       const my = zones[n].y - cf.mid.up, i = zones.findIndex((z, q) => q > 0 && Math.abs(z.y - my) < 1);
       if (i > 0) { const g = zones[i].op.find((q) => q.t === "open" && q.wall === "N"); mid = { x: zones[i].x + g.at, y: my, len: g.len }; }
       else { const z = zones.find((q) => my > q.y && my < q.y + q.d) || zones[0]; mid = { x: z.x, y: my, len: z.w }; }
+      ["k", "gl", "fr", "sd", "dr"].forEach((q) => { if (cf.mid[q]) mid[q] = cf.mid[q]; });
     }
     const run0 = Object.assign({}, b.run, v.run), run = S.mir ? Object.fromEntries(Object.entries(run0).map(([k, q]) => [mk(k), q])) : run0;
     return { zones, W, D: y, mid, suite: !!b.zones, ceil: v.ceil || b.ceil, run, mine: !!m, savedAt: m && m.at, memo: S.mir ? (b.memo || []).map(flipText) : b.memo, src: b.src };
@@ -5911,13 +5945,13 @@ return api;
     return { list, stick };
   }
   // 중문 달기(up = 숫자) · 빼기(null). 욕실 앞 파우더장·스타일러는 뺐다가 다시 놓는다
-  function setMid(conf, up) {
-    const kinds = spotsIn(conf), old = conf.items.filter((i) => i.spot); let R = curRoom(conf);
+  function setMid(conf, up, k) {
+    const m0 = Object.assign({ k: S.mk || "s3" }, conf.mid, k ? { k } : {}), kinds = spotsIn(conf), old = conf.items.filter((i) => i.spot); let R = curRoom(conf);
     freeze(R, conf); if (kinds.length) setSpots(R, conf, []);
     uncut(R, conf); conf.mid = null;
     if (up != null) {
       const { list } = midSpots(conf.items); if (!list.length) return false;
-      conf.mid = { up: list.reduce((a, v) => (Math.abs(v - up) < Math.abs(a - up) ? v : a)) };
+      conf.mid = Object.assign(m0, { up: list.reduce((a, v) => (Math.abs(v - up) < Math.abs(a - up) ? v : a)) });
       conf.items = cutMid(curRoom(conf), conf.items);
     }
     R = curRoom(conf);
@@ -5933,6 +5967,7 @@ return api;
       i.wall = mk(i.wall);
     });
     (conf.free || []).forEach((i) => { i.x = R.W - i.x; i.r = (360 - (i.r || 0)) % 360; });
+    if (conf.mid && conf.mid.sd) conf.mid.sd = conf.mid.sd === "a" ? "b" : "a";
     conf.sel = mk(conf.sel); return conf;
   }
   function mirrorAll() {
@@ -6031,15 +6066,87 @@ return api;
      키 1m 넘는 것(장·벽)은 어깨에, 그보다 낮은 것(침대·서랍장)은 골반에 걸리는 것으로 계산한다 */
   const WK = new Map(), GR = 60;      // GR = 길 찾는 격자 한 칸 (mm)
   const rdist = (o, x, y) => Math.hypot(Math.max(o.x - x, 0, x - o.x - o.w), Math.max(o.y - y, 0, y - o.y - o.d));
-  // 중문을 열면 문짝이 모이는 쪽: 가구가 더 많이 가린 쪽
-  function midSide(R, items) { if (!R.mid) return "a"; const band = { x: R.mid.x, y: R.mid.y - 500, w: R.mid.len, d: 1000 }; let a = 0, b = 0; items.flatMap((i) => i.mods).forEach((m) => { if (!hit(band, m.rect)) return; const l = m.rect.x + m.rect.w - R.mid.x, r = R.mid.x + R.mid.len - m.rect.x; if (l < r) a = Math.max(a, l); else b = Math.max(b, r); }); return b > a ? "b" : "a"; }
+  /* ---------- 중문 종류 ----------
+     side = 왼쪽·오른쪽을 고를 수 있음, dir = 위·아래 여는 방향을 고를 수 있음. 폭은 벽에서 벽까지라 방에 맞춰 자동으로 나눈다 */
+  const MIDS = {
+    s3: { label: "3연동", full: "3연동 슬라이딩", small: "옆으로 3짝", side: "문이 모이는 쪽", say: "문 세 짝이 옆으로 겹쳐 열립니다. 앞뒤로 비워 둘 자리가 없어 장이 가까워도 쓸 수 있어요.", look: "유리문 세 짝이 옆으로 겹쳐지는 3연동 슬라이딩 중문" },
+    s4: { label: "4연동", full: "4연동 슬라이딩", small: "옆으로 4짝", side: "문이 모이는 쪽", say: "문 네 짝이 겹쳐 3연동보다 더 넓게 열립니다. 문틀이 조금 더 두꺼워질 수 있어요.", look: "유리문 네 짝이 옆으로 겹쳐지는 4연동 슬라이딩 중문" },
+    one: { label: "원슬라이딩", full: "원슬라이딩", small: "고정창 + 1짝", side: "고정창 쪽", say: "절반은 고정창이고 문 한 짝이 그 앞으로 밀립니다. 구조가 단순하고 유리 면이 넓어요.", look: "절반은 고정 유리이고 문 한 짝이 그 앞으로 밀리는 원슬라이딩 중문" },
+    swing: { label: "여닫이", full: "여닫이(스윙)", small: "앞뒤로 1짝", side: "경첩 쪽", dir: 1, say: "문 한 짝을 밀거나 당겨 엽니다. 문이 도는 자리(점선)를 비워 두어야 해요. 남는 폭은 고정창으로 막습니다.", look: "문 한 짝을 앞뒤로 여는 스윙 도어와 옆 고정 유리창으로 된 중문" },
+    duo: { label: "양개", full: "양개 여닫이", small: "앞뒤로 2짝", dir: 1, say: "같은 폭의 문 두 짝을 양쪽으로 엽니다. 가운데가 넓게 열려요.", look: "같은 폭의 문 두 짝을 양쪽으로 여는 양개 스윙 중문" },
+    asym: { label: "비대칭 양개", full: "비대칭 양개", small: "큰 문 + 작은 문", side: "큰 문 쪽", dir: 1, say: "평소에는 큰 문만 쓰고, 큰 짐을 옮길 때 작은 문까지 엽니다.", look: "큰 문 한 짝과 좁은 문 한 짝으로 된 비대칭 양개 스윙 중문" },
+    fold: { label: "폴딩도어", full: "폴딩도어", small: "접어서 열기", side: "접히는 쪽", dir: 1, say: "네 짝을 접어 한쪽으로 모아 거의 다 엽니다. 접힌 문이 앞으로 나오는 자리가 필요해요.", look: "문 네 짝을 접어 한쪽으로 모으는 폴딩 중문" },
+    pocket: { label: "포켓도어", full: "포켓도어", small: "벽 속으로", side: "가벽 쪽", say: "가벽을 세우고 문 한 짝을 그 속으로 밀어 넣습니다. 열면 문이 보이지 않아요. 가벽 공사가 필요합니다.", look: "벽 속으로 문 한 짝이 밀려 들어가는 포켓도어와 옆 가벽" },
+    gate: { label: "아치 입구", full: "아치 입구(문 없음)", small: "문 없이 가벽만", say: "문 없이 양옆 가벽과 둥근 아치로 공간만 나눕니다. 냄새·온기는 막지 못해요.", look: "문 없이 양옆 가벽과 위쪽이 둥근 아치로 된 입구" }
+  };
+  const MGL = { clear: ["투명 유리", "투명 유리"], moru: ["모루 유리", "세로 줄무늬 모루유리"], slat: ["간살", "세로 나무 살을 촘촘히 댄 간살과 유리"], solid: ["막힌 문", "안이 보이지 않는 무광 판"] };
+  const MFR = { white: ["화이트", "얇은 화이트 프레임", "#f2f2ef"], black: ["블랙", "얇은 매트 블랙 프레임", "#2a2c2f"], wood: ["우드", "밝은 원목 프레임", "#c69a68"], gold: ["골드", "얇은 샴페인 골드 프레임", "#c3aa84"] };
+  const midK = (m) => (m && MIDS[m.k] ? m.k : "s3"), midOf = (m) => MIDS[midK(m)];
+  // 문짝 하나를 평면 네모로 (ang: 0 = 가로, 90 = 아래로, -90 = 위로 열린 문)
+  const leafRect = (p, t) => (Math.abs(p.ang) === 90 ? { x: p.x - t / 2, y: p.ang > 0 ? p.y : p.y - p.w, w: t, d: p.w } : { x: p.x, y: p.y - t / 2, w: p.w, d: t });
+  // 문이 도는 자리(4분의 1 원)나 접히는 자리에 네모가 걸리는지
+  function sweepHit(s, r) {
+    if (s.w) return hit({ x: s.x + 6, y: s.y + 6, w: s.w - 12, d: s.d - 12 }, r);
+    const x0 = Math.max(r.x, s.sx > 0 ? s.x : s.x - s.r), x1 = Math.min(r.x + r.w, s.sx > 0 ? s.x + s.r : s.x), y0 = Math.max(r.y, s.sy > 0 ? s.y : s.y - s.r), y1 = Math.min(r.y + r.d, s.sy > 0 ? s.y + s.r : s.y);
+    if (x1 - x0 < 8 || y1 - y0 < 8) return false;
+    return Math.hypot(Math.max(x0 - s.x, 0, s.x - x1), Math.max(y0 - s.y, 0, s.y - y1)) < s.r - 12;
+  }
+  /* 놓인 가구에 맞춰 문짝을 나눈다. 쪽·방향을 직접 고르지 않았으면 걸리는 것이 없고 가장 넓게 지나는 쪽으로 정한다
+     fix 고정창·가벽, shut 닫은 문, open 연 문, sweep 문이 도는 자리, way 열리는 곳, pass 장을 빼고 지나는 폭, hits 문에 걸리는 가구 */
+  function midGeo(R, items, free) {
+    const m = R.mid, k = midK(m), K = MIDS[k], F = 30, X0 = m.x, X1 = m.x + m.len, Y = m.y, a = X0 + F, b = X1 - F, I = b - a, cl = (v, p, q) => Math.max(p, Math.min(q, v));
+    const all = items.filter((i) => !i.none).flatMap((i) => i.mods.map((q) => Object.assign({ nm: nameK(i.c) }, q.rect))).concat((free || []).filter((q) => !freeK(q).flat && !WHO[q.kind]).map((q) => Object.assign({ nm: freeK(q).label }, freeRect(q))));
+    const band = { x: X0, y: Y - 600, w: m.len, d: 1200 }, cut = all.filter((r) => hit(band, r)).map((r) => [r.x, r.x + r.w]).sort((p, q) => p[0] - q[0]);
+    const room = (p, q) => { let at = p, best = [p, p]; cut.concat([[q, q]]).forEach(([u, v]) => { const e = Math.min(u, q); if (e - at > best[1] - best[0]) best = [at, e]; at = Math.max(at, v); }); return best; };
+    let [g0, g1] = room(a, b); if (g1 - g0 < 300) { g0 = a; g1 = b; }
+    const walls = all.concat(swings(R).map((r) => Object.assign({ nm: "방문 열리는 자리" }, r)));
+    const make = (side, dir) => {
+      const L = side === "a", sy = dir === "n" ? -1 : 1, G = { side, dir, fix: [], shut: [], open: [], sweep: [], way: [a, b] };
+      const pane = (p, q, t) => { if (q - p >= 60) G.fix.push({ x: p, y: Y, w: q - p, ang: 0, t }); else if (q - p > 2) G.fix.push({ x: p, y: Y, w: q - p, ang: 0, t: "post" }); };
+      const leaf = (hx, w, sx) => { G.shut.push({ x: sx > 0 ? hx : hx - w, y: Y, w, ang: 0, t: "leaf", h: sx > 0 ? "b" : "a" }); G.open.push({ x: hx, y: Y, w, ang: 90 * sy, t: "leaf", h: "b" }); G.sweep.push({ x: hx, y: Y, r: w, sx, sy }); };
+      if (k === "s3" || k === "s4") {
+        const n = k === "s3" ? 3 : 4, st = k === "s3" ? 32 : 28, w = (I + 30 * (n - 1)) / n, y = (i) => Y - (n - 1) * st / 2 + i * st;
+        for (let i = 0; i < n; i++) { const j = L ? i : n - 1 - i; G.shut.push({ x: a + i * (I - w) / (n - 1), y: y(i), w, ang: 0, t: "leaf", h: j === n - 1 ? (L ? "b" : "a") : "" }); G.open.push({ x: L ? a + j * 6 : b - w - j * 6, y: y(i), w, ang: 0, t: "leaf", h: j === n - 1 ? (L ? "b" : "a") : "" }); }
+        G.way = L ? [a + w, b] : [a, b - w];
+      } else if (k === "one" || k === "pocket") {
+        const w = (I + 40) / 2, wall = k === "pocket"; G.fix.push({ x: L ? (wall ? X0 : a) : b - w, y: wall ? Y : Y - 18, w: wall ? w + F : w, ang: 0, t: wall ? "wall" : "pane" });
+        const y = wall ? Y : Y + 18, s = { x: L ? b - w : a, y, w, ang: 0, t: "leaf", h: L ? "b" : "a" }; G.shut.push(s); if (!wall) G.open.push(Object.assign({}, s, { x: L ? a + 10 : b - w - 10 })); G.way = L ? [a + w, b] : [a, b - w];
+      } else if (k === "swing") {
+        const w = Math.min(I, cl(g1 - g0, 600, 900)), hx = L ? cl(g0, a, b - w) : cl(g1, a + w, b), s = L ? hx : hx - w; pane(a, s, "pane"); pane(s + w, b, "pane"); leaf(hx, w, L ? 1 : -1); G.way = L ? [hx + 40, hx + w] : [hx - w, hx - 40];
+      } else if (k === "duo" || k === "asym") {
+        const w = Math.min(I, cl(g1 - g0, k === "duo" ? 1000 : 900, k === "duo" ? 1600 : 1350)), s = cl((g0 + g1) / 2 - w / 2, a, b - w), big = k === "duo" ? w / 2 : Math.round(w * .66 / 10) * 10, l = L ? big : w - big; pane(a, s, "pane"); pane(s + w, b, "pane"); leaf(s, l, 1); leaf(s + w, w - l, -1); G.way = [s + 40, s + w - 40]; if (k === "asym") G.main = big - 40;
+      } else if (k === "fold") {
+        const w = Math.min(I, cl(g1 - g0, 900, 2400)), s = cl((g0 + g1) / 2 - w / 2, a, b - w), n = 4, pw = w / n, t = 42; pane(a, s, "pane"); pane(s + w, b, "pane");
+        for (let i = 0; i < n; i++) { G.shut.push({ x: s + i * pw * .97 + (L ? 0 : w * .03), y: Y + (i % 2 ? sy * pw * .243 : 0), w: pw, ang: (i % 2 ? -14 : 14) * sy, t: "leaf", h: i === (L ? n - 1 : 0) ? (L ? "b" : "a") : "" }); G.open.push({ x: L ? s + t / 2 + i * t : s + w - t / 2 - i * t, y: Y, w: pw, ang: 90 * sy, t: "leaf", h: "" }); }
+        G.sweep.push({ x: s, y: sy > 0 ? Y : Y - pw, w, d: pw }); G.way = L ? [s + n * t, s + w] : [s, s + w - n * t]; G.zig = { s, w, pw, sy };
+      } else { const p = Math.max(g0, X0 + 100), q = Math.min(g1, X1 - 100), w = Math.min(m.len - 200, cl(q - p, 600, 1100)), s = cl((p + q) / 2 - w / 2, X0 + 100, X1 - 100 - w); G.fix.push({ x: X0, y: Y, w: s - X0, ang: 0, t: "wall" }, { x: s + w, y: Y, w: X1 - s - w, ang: 0, t: "wall" }); G.way = G.arch = [s, s + w]; }
+      const p = room(G.way[0], G.way[1]); G.wide = Math.round((G.way[1] - G.way[0]) / 10) * 10; G.pass = Math.max(0, Math.min(G.wide, Math.round((p[1] - p[0]) / 10) * 10));
+      G.hits = [...new Set(walls.filter((r) => G.sweep.some((s) => sweepHit(s, r))).map((r) => r.nm))];
+      return G;
+    };
+    let best = null; (K.side ? (m.sd ? [m.sd] : ["a", "b"]) : ["a"]).forEach((s) => (K.dir ? (m.dr ? [m.dr] : ["s", "n"]) : ["s"]).forEach((d) => { const G = make(s, d), v = G.pass - G.hits.length * 5000; if (!best || v > best.v + 1) best = Object.assign(G, { v }); }));
+    best.k = k; best.K = K; best.obs = best.fix.concat(best.open).filter((p) => p.t !== "post").map((p) => leafRect(p, p.t === "wall" ? 120 : p.ang ? 45 : 100));
+    return best;
+  }
+  const midSay = (R, G) => [[`${G.k === "gate" ? "아치 입구: 전체 폭" : G.K.full + " 중문: 문틀 폭"} ${plain(R.mid.len)}, ${G.k === "gate" ? "뚫린 폭" : "다 열면 약"} ${plain(G.wide)} · 장을 빼고 지나는 폭 ${plain(G.pass)}${G.main ? ` (큰 문만 열면 약 ${plain(Math.min(G.main, G.pass))})` : ""}${G.pass < CONFIG.midPass.ok ? " — 좁으니 장을 줄이거나 다른 중문을 골라 보세요" : ""}`, G.pass < CONFIG.midPass.ok ? 1 : 0]]
+    .concat(G.hits.length ? [[`문을 열 때 ${G.hits.join("·")}에 걸립니다 — 여는 방향을 바꾸거나 옆으로 미는 중문을 골라 보세요`, 1]] : []);
+  const midName = (m) => { const G = MGL[m.gl], F = MFR[m.fr]; return midK(m) === "gate" ? "" : [G && G[0], F && F[0] + " 틀"].filter(Boolean).join(", "); };
+  // 중문 고르기: 없으면 달고, 있으면 종류만 바꾼다
+  function midPick(k) {
+    const conf = confOf(), hk = keyOf(S.type, S.room), K = MIDS[k]; S.sizes = false;
+    if (conf.mid && midK(conf.mid) === k) { conf.fid = "mid"; render(); return toast(K.label + " 중문이 이미 달려 있어요 · 도면에서 끌어 옮기세요"); }
+    remember(conf); const had = !!conf.mid;
+    if (had) conf.mid.k = k; else if (!setMid(conf, 0, k)) { S.conf[hk] = JSON.parse(S.hist[hk].pop()); render(); return toast("중문 자리에 있는 가구를 먼저 옮겨 주세요"); }
+    S.mk = k; conf.fid = "mid"; if (!had) S.azMid = true; render(); toast(had ? `중문을 ${K.label}${/[가-힣]/.test(K.label.slice(-1)) && (K.label.charCodeAt(K.label.length - 1) - 44032) % 28 % 8 ? "으로" : "로"} 바꿨어요` : K.label + " 중문을 달았어요 · 끌어서 옮길 수 있어요");
+  }
+  const midIn = (R, zs) => zs.length > 1 || zs.some((z) => R.mid.y > z.y + 1 && R.mid.y < z.y + z.d - 1);
   function worldOf(R, items, free) {
     const zs = R.zones.map((z, i) => i).filter((i) => seenZ(R, R.zones[i])), obs = [], T = 130;
     zs.forEach((i) => DIRS.forEach((w) => { const z = R.zones[i], k = i + w, L = wallLen(R, k), op = z.op.filter((o) => o.wall === w && o.t === "open" && zs.includes(i + (w === "N" ? -1 : 1))).sort((a, b) => a.at - b.at), cuts = [0, ...op.flatMap((o) => [o.at, o.at + o.len]), L];
       for (let c = 0; c < cuts.length; c += 2) { if (cuts[c + 1] - cuts[c] < 5) continue; const r = rectOn(R, k, cuts[c], cuts[c + 1] - cuts[c], 0); obs.push({ x: w === "W" ? r.x - T : r.x, y: w === "N" ? r.y - T : r.y, w: isH(k) ? r.w : T, d: isH(k) ? T : r.d, h: 3000, name: "벽" }); } }));
     items.forEach((it) => { if (it.none) return; const nm = it.K.label.replace(/ (자리|침대)$/, (s) => (s === " 침대" ? s : "")); (it.K.bed || it.K.more ? [it.mods[0]] : it.mods).forEach((m) => obs.push(Object.assign({ h: it.K.bed ? 500 : m.h, name: EXTRAS[m.t] ? EXTRAS[m.t].label.replace(" 자리", "") : nm, id: it.id }, m.rect))); });
     free.forEach((f) => { const K = freeK(f); if (K.flat || K.who) return; obs.push(Object.assign({ h: K.h, name: K.label, id: f.id }, freeRect(f))); });
-    if (midSeen(R) && zs.length > 1) { const g = Math.round(R.mid.len / 3 + 40), s = midSide(R, items); obs.push({ x: s === "a" ? R.mid.x : R.mid.x + R.mid.len - g, y: R.mid.y - 60, w: g, d: 120, h: 2200, name: "중문" }); }
+    if (midSeen(R) && midIn(R, zs.map((i) => R.zones[i]))) midGeo(R, items, free).obs.forEach((r) => obs.push(Object.assign({ h: 2200, name: "중문" }, r)));
     return { zs: zs.map((i) => R.zones[i]), obs };
   }
   const bodyOf = (f) => { const K = freeK(f); return { sh: K.w, dp: K.d, low: (K.w - K.hip) / 2, side: (K.d + CONFIG.walk.side) / 2, want: K.w / 2 + 130 }; };
@@ -6200,10 +6307,12 @@ return api;
     spots.forEach(([x, y]) => { for (let k = 0; k < 24; k++) { const a = k * Math.PI / 12; let s = 0, near = 0; for (let i = -4; i <= 4; i++) { const [t, o] = ray(x, y, a + i * .14); s += Math.min(t, 4600) * (o && o.name !== "벽" ? 1.25 : 1); if (t < 700) near++; } const dx = -Math.sin(a), dy = Math.cos(a); let see = 0; W.obs.forEach((o) => { if (o.name === "벽") return; const vx = o.x + o.w / 2 - x, vy = o.y + o.d / 2 - y, d = Math.hypot(vx, vy); if ((vx * dx + vy * dy) / d > .82 && d > 900) see++; }); s = s / 9 + see * 420 - near * 260; if (!best || s > best.s) best = { s, x, y, r: k * 15 }; } });
     return { x: best.x, y: best.y, r: best.r, eye: 1560 };
   }
+  const mid3 = (R, items, fr, open) => { const G = midGeo(R, items, fr), r1 = (v) => Math.round(v); return { x: R.mid.x, y: R.mid.y, len: R.mid.len, k: G.k, gl: R.mid.gl || "clear", fr: R.mid.fr || "", arch: G.arch && G.arch.map(r1), parts: G.fix.concat(open ? G.open : G.shut).map((p) => ({ x: r1(p.x), y: r1(p.y), w: r1(p.w), ang: p.ang, t: p.t, h: p.h || "" })) }; };
   function sceneOf(R, items, conf) {
     const key = [S.type, S.room, S.part, S.mir].join(), fr = conf.fr || [], ppl = fr.filter((q) => WHO[q.kind]), zs = R.zones.filter((z) => seenZ(R, z));
     if (S.turn == null || S.azKey !== key || S.az == null) { S.az = turnOf(R, items, conf); S.azKey = key; if (S.turn == null) S.turn = 45 + 90 * { N: 0, W: 0, E: 3, S: 2 }[dirOf(conf.sel)]; }
-    return { zones: zs, H: R.ceil, mid: midSeen(R) ? { x: R.mid.x, y: R.mid.y, len: R.mid.len, open: ppl.length && zs.length > 1 ? midSide(R, items) : "" } : null, mood: S.mood, turn: S.az, items,
+    if (S.azMid) { S.azMid = false; if (midSeen(R)) S.az = R.mid.x + R.mid.len / 2 > R.W / 2 ? -.5 : .5; }
+    return { zones: zs, H: R.ceil, mid: midSeen(R) ? mid3(R, items, fr, ppl.length && midIn(R, zs)) : null, mood: S.mood, turn: S.az, items,
       free: fr.filter((q) => !WHO[q.kind]).map((q) => { const K = freeK(q); return { id: q.id, kind: q.kind, x: q.x, y: q.y, r: q.r || 0, w: K.w, d: K.d, h: K.h }; }),
       people: ppl.map((q) => { const K = freeK(q), w = WK.get(q.id); return { id: q.id, who: q.kind, h: K.h, sh: K.w, x: q.x, y: q.y, r: q.r || 0, st: w && w.st }; }),
       trail: ppl.map((q) => WK.get(q.id)).filter((w) => w && w.plan && w.plan.pts.length > 1).map((w) => ({ pts: w.plan.pts, w: w.plan.B.sh, pins: (w.plan.tight || []).filter((q) => q.raw < 1200).slice(0, 5).map((q) => ({ x: Math.round(q.x), y: Math.round(q.y), lv: q.lv, text: plain(Math.round(q.raw / 10) * 10) })) })), stand: () => standOf(R, items, fr) };
@@ -6320,7 +6429,7 @@ return api;
           return { x: bx - tw, y: by - th, w: 2 * tw, d: 2 * th };
         });
         const spots = [[.5, odd ? .74 : .82], [.5, .15], [.72, .82], [.28, .82], [.72, .5], [.28, .5], [.5, .5], [.75, .3], [.25, .3], [.8, .7], [.2, .7], [.5, .97], [.72, .97], [.28, .97], [.5, .03], [.97, .5], [.03, .5], [.97, .25], [.97, .75], [.8, .62], [.8, .4]].concat(Array.from({ length: 400 }, (_, i) => [(i % 20) / 19, Math.floor(i / 20) / 19])).map(([a, b]) => [z.x + Math.max(hw, Math.min(z.w - hw, z.w * a)), z.y + Math.max(hh, Math.min(z.d - hh, z.d * b))]);
-        const clear = (list) => spots.find(([a, b]) => !list.some((r) => hit(r, { x: a - hw, y: b - hh, w: 2 * hw, d: 2 * hh }))), furn = items.flatMap((i) => i.mods.map((m) => m.rect)).concat(midBox(R)), free = clear(solid.concat(tags)) || clear(furn.concat(tags)) || clear(solid);
+        const clear = (list) => spots.find(([a, b]) => !list.some((r) => hit(r, { x: a - hw, y: b - hh, w: 2 * hw, d: 2 * hh }))), furn = items.flatMap((i) => i.mods.map((m) => m.rect)).concat(midBox(R), midSeen(R) && !S.sizes ? midGeo(R, items, conf.fr || []).sweep.map((s) => (s.w ? s : { x: s.sx > 0 ? s.x : s.x - s.r, y: s.sy > 0 ? s.y : s.y - s.r, w: s.r, d: s.r })) : []), free = clear(solid.concat(furn, tags)) || clear(solid.concat(tags)) || clear(furn.concat(tags)) || clear(solid);
         if (free) [x, y] = free;
         if (S.sizes) [x, y] = [z.x + z.w / 2, z.y + z.d / 2];
         else if (!free && S.part) return;      // 잘라 볼 때 자리가 없으면 이름은 위 제목으로 충분
@@ -6403,10 +6512,14 @@ return api;
     frs((q) => !freeK(q).flat && !WHO[q.kind]);
     if (midSeen(R) && !S.sizes) {
       const mv = S.part !== "안방" && !S.cap;      // 안방만 볼 때는 중문을 보여 주기만 함
-      const { x, y, len } = R.mid, t = CONFIG.midDoor, l = len / 3 + 40, th = Math.max(t, 34 * u), cx = x + len / 2;
-      P.push(mv ? `<g class="mid" data-mid="1"><title>끌어서 중문 옮기기</title>` : "<g>", rect(x, y - th / 2, len, th, 'fill="transparent"'), rect(x, y - t / 2, len, t, `fill="#eef4f8" stroke="#2c6e8f" stroke-width="${u}"`));
-      [0, 1, 2].forEach((i) => P.push(rect(x + i * (len - l) / 2, y - t / 2 + 14 + i * 32, l, 28, `fill="#8fb4c9" stroke="#2c6e8f" stroke-width="${.6 * u}"`)));
-      if (S.cap === "clean") P.push("</g>"); else P.push(rect(cx - 26 * u, y - 10 * u, 52 * u, 20 * u, `rx="${10 * u}" fill="#fff" stroke="#2c6e8f" stroke-width="${1.6 * u}"`), txt(cx, y, mv ? "↕ 중문" : "중문", 11.5, 'fill="#1d5370" font-weight="700"'), "</g>");
+      const { x, y, len } = R.mid, t = CONFIG.midDoor, th = Math.max(t, 34 * u), cx = x + len / 2, G = midGeo(R, items, fr), on = conf.fid === "mid" && !S.cap, bad = G.hits.length, ln = bad ? "#b3372b" : "#2c6e8f", W2 = u * (on ? 1.8 : 1), lft = x < 20, rgt = !lft && x + len > R.W - 20, px = lft ? x - 70 - 25 * u : rgt ? x + len + 70 + 25 * u : cx;
+      P.push(mv ? `<g class="mid" data-mid="1"><title>끌어서 중문 옮기기</title>` : "<g>", rect(x, y - th / 2, len, th, 'fill="transparent"'));
+      G.sweep.forEach((s) => { if (s.w) P.push(rect(s.x, s.y, s.w, s.d, `fill="${ln}" fill-opacity=".07" stroke="${ln}" stroke-width="${u}" stroke-dasharray="${4 * u} ${3 * u}"`)); else P.push(`<path d="M${s.x} ${s.y}L${s.x + s.sx * s.r} ${s.y}A${s.r} ${s.r} 0 0 ${s.sx * s.sy > 0 ? 1 : 0} ${s.x} ${s.y + s.sy * s.r}Z" fill="${ln}" fill-opacity=".07" stroke="${ln}" stroke-width="${u}" stroke-dasharray="${4 * u} ${3 * u}"/>`); });
+      if (G.arch) P.push(`<path d="M${G.arch[0]} ${y - t / 2}H${G.arch[1]}M${G.arch[0]} ${y + t / 2}H${G.arch[1]}" stroke="#2c6e8f" stroke-width="${W2}" stroke-dasharray="${5 * u} ${4 * u}" fill="none"/>`); else P.push(rect(x, y - t / 2, len, t, `fill="#eef4f8" stroke="#2c6e8f" stroke-width="${W2}"`));
+      G.fix.forEach((p) => { const r = leafRect(p, p.t === "wall" ? t : p.t === "post" ? 60 : 34); P.push(rect(r.x, r.y, r.w, r.d, p.t === "wall" ? `fill="#3d4759"` : `fill="#d3e2ea" stroke="#2c6e8f" stroke-width="${.6 * u}"`)); });
+      if (G.zig) { const z = G.zig, q = [0, 1, 2, 3, 4].map((i) => `${z.s + i * z.pw * .92 + (G.side === "a" ? 0 : z.w * .08)},${y + (i % 2 ? z.sy * z.pw * .39 : 0)}`).join(" "); P.push(`<polyline points="${q}" fill="none" stroke="#2c6e8f" stroke-width="${Math.max(40, 3 * u)}" stroke-linejoin="round"/><polyline points="${q}" fill="none" stroke="#8fb4c9" stroke-width="${Math.max(26, 1.6 * u)}" stroke-linejoin="round"/>`); }
+      else (G.sweep.length ? G.open : G.shut).forEach((p) => { const r = leafRect(p, G.sweep.length ? 40 : 28); P.push(rect(r.x, r.y, r.w, r.d, `fill="${bad ? "#e2a49c" : "#8fb4c9"}" stroke="${ln}" stroke-width="${.6 * u}"`)); });
+      if (S.cap === "clean") P.push("</g>"); else P.push(`<path d="M${px} ${y}H${lft ? x : rgt ? x + len : px}" stroke="#2c6e8f" stroke-width="${1.6 * u}"/>`, rect(px - 25 * u, y - 13 * u, 50 * u, 26 * u, `rx="${13 * u}" fill="${on ? "#2c6e8f" : "#fff"}" stroke="#2c6e8f" stroke-width="${1.6 * u}"`), txt(px, y, mv ? "↕ 중문" : "중문", 11.5, `fill="${on ? "#fff" : "#1d5370"}" font-weight="700"`), "</g>");
     }
     // 통로 화살표: 고른 벽은 진하게, 나머지 공간의 장은 숫자만
     const shown = new Set();
@@ -6504,7 +6617,7 @@ return api;
     const shade = (hex, k) => "#" + [1, 3, 5].map((i) => Math.round(Math.min(255, parseInt(hex.slice(i, i + 2), 16) * k)).toString(16).padStart(2, "0")).join("");
     const all = solids(R, items);
     (conf.fr || []).forEach((q) => { const K = freeK(q), b = freeRect(q); if (!K.who) all.push({ x: b.x, y: b.y, z: 0, w: b.w, d: b.d, h: K.h, color: FCOL[q.kind], face: "plain", free: true }); else [[.5, 0, .47, "#4a5566"], [1, .47, .36, WCOL[q.kind][0]], [.42, .84, .16, "#e8c1a6"]].forEach(([k, z, h, c]) => all.push({ x: q.x - b.w * k / 2, y: q.y - b.d * k / 2, z: K.h * z, w: b.w * k, d: b.d * k, h: K.h * h, color: c, face: "plain", free: true })); });
-    if (midSeen(R)) { const l = R.mid.len / 3 + 30; [0, 1, 2].forEach((i) => all.push({ x: R.mid.x + i * (R.mid.len - l) / 2, y: R.mid.y - 45 + i * 32, z: 0, w: l, d: 26, h: 2200, color: "#bcd3e0", face: "plain", glass: true })); }
+    if (midSeen(R)) { const G = midGeo(R, items, conf.fr); G.fix.concat(G.shut).forEach((p) => { const w = p.t === "wall", r = leafRect(p, w ? 110 : 26); all.push({ x: r.x, y: r.y, z: 0, w: r.w, d: r.d, h: 2200, color: w ? "#e9e6df" : R.mid.gl === "solid" ? "#dcd6cb" : "#bcd3e0", face: "plain", glass: !w && R.mid.gl !== "solid" }); }); }
     // 그리는 순서: 가리는 관계를 따져 뒤에 있는 상자부터
     const bx = all.map((s) => {
       const c = [[s.x, s.y], [s.x + s.w, s.y], [s.x, s.y + s.d], [s.x + s.w, s.y + s.d]].flatMap(([a, b]) => [pr(a, b, s.z), pr(a, b, s.z + s.h)]), X = c.map((p) => p[0]), Y = c.map((p) => p[1]);
@@ -6602,8 +6715,9 @@ return api;
     if (real) { $("planSub").textContent = "밀어서 돌리기 · 두 손가락으로 확대 · 옮기기는 평면에서"; RV.scene(sceneOf(R, items, conf)); RV.run(true); $("zoomOut").disabled = $("zoomIn").disabled = false; }
     else { RV.run(false); $("stage").innerHTML = S.view === "3d" ? svg3d(R, items, conf) : svg2d(R, S.sizes ? [] : items, conf); applyZoom(); if (WK.size) { paint2(); loop2(); } }
     liveRow(fr); document.querySelectorAll("[data-mood]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.mood === S.mood));
-    const v = $("verdict"), mm = it && !it.none && !S.sizes && !fsel; $("pickbar").hidden = !mm && !fsel;
+    const v = $("verdict"), mm = it && !it.none && !S.sizes && !fsel; $("pickbar").hidden = !mm && !fsel; $("sizeGo").textContent = "크기 고치기";
     if (fsel) return renderFree(R, items, fr, fsel);
+    if (conf.fid === "mid" && midSeen(R) && !S.sizes) return renderMid(R, every, fr);
     if (mm) $("pickName").innerHTML = `${esc(it.K.label.replace(" 자리", ""))}<small class="num">${fmt(it.len)} × ${fmt(it.K.depth)}${it.K.bed ? "" : " × " + fmt(it.h)}${S.unit}</small>`;
     if (S.sizes) {
       $("planSub").textContent = R.mine ? "내가 잰 값 · 가구는 잠시 숨김" : "예시 수치 · 가구는 잠시 숨김";
@@ -6617,15 +6731,17 @@ return api;
     else { v.className = "verdict v-" + it.level; v.innerHTML = `<div><div class="cap">${it.K.bed ? (it.oppCloset ? "침대 발치와 장 사이" : "침대 발치에 남는 폭") : it.oppBed ? "장과 침대 사이 통로" : it.oppCloset ? (R.suite ? zoneOf(R, it.wall).name + " " : "") + (it.K.more ? it.K.label + " 앞 통로" : "11자 가운데 통로") : wname(R, it.wall) + (it.K.more ? " " + it.K.label : " 장") + " 앞에 남는 폭"}</div><div class="big num">${withUnit(it.aisle)}</div></div><div class="tag">${it.blocked ? "간섭 주의<br>문이 다 안 열림" : LV[it.level][1]}</div>`; }
     const opp = it && !it.K.bed && it.oppCloset && items.find((i) => !i.none && !i.K.bed && i.wall === it.wall.slice(0, -1) + OPP[dirOf(it.wall)]);
     const others = items.filter((i) => i !== it && !i.none && i.level === "bad" && !(it && it.oppCloset && i.oppCloset && i.wall.slice(0, -1) === it.wall.slice(0, -1))).map((i) => [`${i.K.bed ? "침대 발치" : wname(R, i.wall)}: ${i.blocked ? "문이 다 안 열림" : "통로 " + plain(i.aisle) + " 협소"}`, 1]);
-    const md = midSeen(R) && (() => {        // 중문을 지나는 폭: 문틀 앞뒤 60cm 안에 있는 장·침대를 뺀 가장 넓은 틈
-      const band = { x: R.mid.x, y: R.mid.y - 600, w: R.mid.len, d: 1200 }, bl = every.flatMap((i) => i.mods).filter((m) => hit(band, m.rect)).map((m) => [m.rect.x - R.mid.x, m.rect.x + m.rect.w - R.mid.x]).sort((a, b) => a[0] - b[0]);
-      let p = 0, free = 0; bl.concat([[R.mid.len, R.mid.len]]).forEach(([a, b]) => { free = Math.max(free, a - p); p = Math.max(p, b); });
-      const open = Math.round((R.mid.len * 2 / 3 - 60) / 10) * 10, pass = Math.min(open, free);
-      return [`중문(3연동): 문틀 폭 ${plain(R.mid.len)}, 다 열면 약 ${plain(open)} · 장을 빼고 지나는 폭 ${plain(pass)}${pass < CONFIG.aisle.roomy ? " — 좁으니 장을 줄여 보세요" : ""}`, pass < CONFIG.aisle.roomy ? 1 : 0];
-    })();
-    $("notes").innerHTML = notesOf(R, it).concat(opp ? notesOf(R, opp).filter(([s, w]) => w && s.includes("가림")).map(([s, w]) => [`맞은편(${wname(R, opp.wall)}) ${s}`, w]) : [], md ? [md] : [], others).map(([s, w]) => `<li class="${w ? "warn" : ""}">${esc(s)}</li>`).join("");
+    const md = midSeen(R) ? midSay(R, midGeo(R, every, fr)) : [];
+    $("notes").innerHTML = notesOf(R, it).concat(opp ? notesOf(R, opp).filter(([s, w]) => w && s.includes("가림")).map(([s, w]) => [`맞은편(${wname(R, opp.wall)}) ${s}`, w]) : [], md, others).map(([s, w]) => `<li class="${w ? "warn" : ""}">${esc(s)}</li>`).join("");
   }
 
+  // 고른 중문의 판정과 안내
+  function renderMid(R, every, fr) {
+    const G = midGeo(R, every, fr), v = $("verdict"), P = CONFIG.midPass, lv = G.pass >= P.ok ? 0 : G.pass >= P.min ? 1 : 2; $("pickbar").hidden = false; $("sizeGo").textContent = "종류 바꾸기";
+    $("pickName").innerHTML = `중문 · ${esc(G.K.full)}<small class="num">문틀 폭 ${plain(R.mid.len)}${midName(R.mid) ? " · " + esc(midName(R.mid)) : ""}</small>`;
+    v.className = "verdict v-" + (G.hits.length ? "bad" : ["ok", "mid", "bad"][lv]); v.innerHTML = `<div><div class="cap">중문을 지나는 폭</div><div class="big num">${withUnit(G.pass)}</div></div><div class="tag">${G.hits.length ? "문이 다<br>안 열림" : ["여유", "보통<br>실측 확인 권장", "좁음<br>장·종류 확인"][lv]}</div>`;
+    $("notes").innerHTML = [[G.K.say, 0]].concat(midSay(R, G)).map(([s, w]) => `<li class="${w ? "warn" : ""}">${esc(s)}</li>`).join("");
+  }
   // 고른 소품·사람의 판정과 안내
   function renderFree(R, items, fr, q) {
     const K = freeK(q), v = $("verdict"), li = (n) => { $("notes").innerHTML = n.map(([s, w]) => `<li class="${w ? "warn" : ""}">${esc(s)}</li>`).join(""); };
@@ -6649,7 +6765,16 @@ return api;
         shapes.map((p) => btn("preset", p.id, now === p.keys.slice().sort().join(), p.label, p.sub)).join("") + "</div>";
     }
     if (spotOf(R) && seen(R, spotOf(R).k)) h += `<div class="step">욕실 앞 <em>· 안방과 욕실 문 사이에 넣고 빼기</em></div><div class="opt" style="grid-template-columns:repeat(3,1fr)">` +
-      btn("spot", "powder", spotsIn(conf).includes("powder"), "파우더장", "폭 " + fmt(EXTRAS.powder.width)) + btn("spot", "mid", conf.mid, "중문", conf.mid ? "끌어서 이동" : "3연동 슬라이딩") + btn("spot", "styler", spotsIn(conf).includes("styler"), "스타일러", "폭 " + fmt(EXTRAS.styler.width)) + "</div>" + (conf.mid ? '<div class="dims" style="grid-template-columns:1fr">' + dim("mid", "중문 자리 · 안방 입구에서 떨어진 거리", conf.mid.up) + "</div>" : "");
+      btn("spot", "powder", spotsIn(conf).includes("powder"), "파우더장", "폭 " + fmt(EXTRAS.powder.width)) + btn("spot", "mid", conf.mid, "중문", conf.mid ? midOf(conf.mid).label : Object.keys(MIDS).length + "종") + btn("spot", "styler", spotsIn(conf).includes("styler"), "스타일러", "폭 " + fmt(EXTRAS.styler.width)) + "</div>";
+    if (R.suite && (spotOf(R) && seen(R, spotOf(R).k) || midSeen(R))) {
+      const m = conf.mid, k = m && midK(m), G = m && midSeen(R) && midGeo(R, items, conf.free), two = (nm, attr, a, b, now) => `<div><div class="sub">${nm}</div><div class="opt" style="grid-template-columns:1fr 1fr">${btn(attr, a[0], now === a[0], a[1])}${btn(attr, b[0], now === b[0], b[1])}</div></div>`;
+      h += `<div class="step" id="midStep">중문 <em>· ${m ? "다른 종류를 누르면 바로 바뀌어요" : "누르면 드레스룸 입구에 달려요"}</em></div><div class="opt" style="grid-template-columns:repeat(3,1fr)">` + Object.entries(MIDS).map(([q, K]) => btn("mk", q, q === k, K.label, K.small)).join("") + "</div>";
+      if (m) {
+        if (k !== "gate") h += '<div class="sub">유리·판 모양</div><div class="opt" style="grid-template-columns:repeat(4,1fr)">' + Object.entries(MGL).map(([q, a]) => btn("mgl", q, (m.gl || "clear") === q, a[0])).join("") + '</div><div class="sub">틀 색 <em>· 안 고르면 3D 분위기에 맞춰요</em></div><div class="opt" style="grid-template-columns:repeat(4,1fr)">' + Object.entries(MFR).map(([q, a]) => btn("mfr", q, m.fr === q, `<i class="fr-dot" style="background:${a[2]}"></i>${a[0]}`)).join("") + "</div>";
+        if (G && (G.K.side || G.K.dir)) h += `<div class="mid-two${G.K.side && G.K.dir ? "" : " solo"}">` + (G.K.side ? two(G.K.side, "msd", ["a", "왼쪽"], ["b", "오른쪽"], G.side) : "") + (G.K.dir ? two("여는 방향", "mdr", ["n", "위로"], ["s", "아래로"], G.dir) : "") + "</div>";
+        h += '<div class="dims" style="grid-template-columns:1fr">' + dim("mid", "중문 자리 · 안방 입구에서 떨어진 거리", m.up) + '</div><div class="two" style="grid-template-columns:1fr"><button type="button" data-spot="mid">중문 빼기</button></div>';
+      }
+    }
     h += `<div class="step">1. 어느 벽에 <em>· 점 = 장이 놓인 벽</em></div>` + R.zones.map((z, i) => {
       if (!seenZ(R, z)) return "";
       const list = DIRS.map((d) => i + d).map((k) => { const on = items.filter((q) => q.wall === k && !q.none && !q.K.bed && !q.K.more), len = freeRun(R, k, KINDS.shelf.depth, placed).len; return { k, on, len, no: len < CONFIG.minLen && !on.length }; })
@@ -6811,8 +6936,8 @@ return api;
     S.okTop = S.okTop || {}; if (tidy.bad && top && S.okTop[hk] !== top) { // 방금 한 일 때문에 소품이 비킬 자리가 없어짐 → 그 일을 물린다
       const c = JSON.parse(top); S.okTop[hk] = top; if (!settleFree(R, layout(curRoom(c), c), c.free || []).bad) { S.hist[hk].pop(); S.conf[hk] = c; setTimeout(() => toast("방이 꽉 차서 놓을 수 없어요. 소품이나 가구를 먼저 빼 보세요"), 30); return render(); }
     }
-    S.okTop[hk] = top; delete tidy.bad; conf.free = tidy; if (conf.fid != null && !conf.free.some((q) => q.id === conf.fid && seenF(R, q))) conf.fid = null; replan(R, items.filter((i) => seen(R, i.wall)), conf.free.filter((q) => seenF(R, q)));
-    const noBed = !visK(R).some((k) => bedWall(R, k)); if (noBed && S.tab === "bed") S.tab = "closet"; document.querySelectorAll("[data-tab]").forEach((b) => { b.setAttribute("aria-selected", b.dataset.tab === S.tab); if (b.dataset.tab === "bed") b.hidden = noBed; }); document.querySelectorAll("[data-pane]").forEach((p) => { p.hidden = p.dataset.pane !== S.tab; });
+    S.okTop[hk] = top; delete tidy.bad; conf.free = tidy; if (conf.fid != null && !(conf.fid === "mid" ? midSeen(R) : conf.free.some((q) => q.id === conf.fid && seenF(R, q)))) conf.fid = null; replan(R, items.filter((i) => seen(R, i.wall)), conf.free.filter((q) => seenF(R, q)));
+    const noBed = !visK(R).some((k) => bedWall(R, k)); if ((noBed && S.tab === "bed") || (!R.suite && S.tab === "mid")) S.tab = "closet"; document.querySelectorAll("[data-tab]").forEach((b) => { b.setAttribute("aria-selected", b.dataset.tab === S.tab); if (b.dataset.tab === "bed") b.hidden = noBed; if (b.dataset.tab === "mid") b.hidden = !R.suite; }); document.querySelectorAll("#palMids [data-mk]").forEach((b) => b.classList.toggle("on", !!conf.mid && midK(conf.mid) === b.dataset.mk)); document.querySelectorAll("[data-pane]").forEach((p) => { p.hidden = p.dataset.pane !== S.tab; });
     document.querySelectorAll("[data-def]").forEach((e) => { const k = e.dataset.def, F = FREE[k] || MORE[k]; e.textContent = F ? `${fmt(F.width)}×${fmt(F.depth)}` : fmt(defOf(k)); }); $("palMid").hidden = !curRoom().suite;
     $("undoBtn").disabled = !(S.hist[keyOf(S.type, S.room)] || []).length;
     renderStage(R, items, conf); renderControls(R, items, conf); renderPairs(R, conf); renderCompare(R, conf); renderSpec(R, items); renderMeasure(R, items, conf); renderNav();
@@ -6831,7 +6956,7 @@ return api;
   const go = (t, r) => { stopAll(); if (t) S.type = t; if (r) setRoom(r); S.editing = false; S.turn = null; zoomFit(); render(); };
   document.addEventListener("click", (e) => {
     if (Date.now() < noClick) { noClick = 0; return; }        // 끌어다 놓은 직후의 누름은 무시
-    const b = e.target.closest && e.target.closest("[data-frot],[data-fdel],[data-freset],[data-walk],[data-free],[data-tab],[data-v3],[data-mood],[data-item],[data-add],#undoBtn,[data-size],[data-type],[data-room],[data-unit],[data-view],[data-wall],[data-kind],[data-len],[data-align],[data-dimreset],[data-preset],[data-pair],[data-spot],[data-bedrot],#mirror,#sizes,#zoomIn,#zoomOut,#roomReset");
+    const b = e.target.closest && e.target.closest("[data-mk],[data-mgl],[data-mfr],[data-msd],[data-mdr],[data-mid],[data-frot],[data-fdel],[data-freset],[data-walk],[data-free],[data-tab],[data-v3],[data-mood],[data-item],[data-add],#undoBtn,[data-size],[data-type],[data-room],[data-unit],[data-view],[data-wall],[data-kind],[data-len],[data-align],[data-dimreset],[data-preset],[data-pair],[data-spot],[data-bedrot],#mirror,#sizes,#zoomIn,#zoomOut,#roomReset");
     if (!b || b.disabled) return;
     const d = b.dataset, conf = confOf(), c = conf.items.find((i) => i.id === conf.id);
     const one = ["kind", "len", "align", "dimreset"].some((k) => d[k] !== undefined);
@@ -6845,6 +6970,12 @@ return api;
       return go(null, d.room);
     }
     if (d.tab) { S.tab = d.tab; return render(); }
+    if (d.mk) return midPick(d.mk);
+    if (d.mid) { conf.fid = "mid"; S.tab = "mid"; S.sizes = false; return render(); }
+    if (d.mgl || d.mfr || d.msd || d.mdr) {
+      if (!conf.mid) return; remember(conf); const m = conf.mid; if (d.mgl) m.gl = d.mgl; if (d.mfr) { if (m.fr === d.mfr) delete m.fr; else m.fr = d.mfr; } if (d.msd) m.sd = d.msd; if (d.mdr) m.dr = d.mdr;
+      conf.fid = "mid"; return render();
+    }
     if (d.v3) { if (d.v3 === "walk") { const w = freeSel(conf) || (conf.free || []).find((q) => WHO[q.kind]); if (!w) return toast("'사람' 칸에서 사람을 먼저 놓아 주세요"); return followOf(w); } return RV.view(d.v3); }
     if (d.live) { const w = (conf.free || []).find((q) => q.id === Number(d.live)); if (w && S.view === "3d" && RV.on) { conf.fid = w.id; return followOf(w); } return; }
     if (d.mood) { S.mood = cap.look = d.mood; return render(); }
@@ -6895,8 +7026,8 @@ return api;
     else if (d.dimreset && c) { ["w", "dp", "ht", "ew"].forEach((k) => delete c[k]); if (kindOf(c.kind).fixed) c.len = kindOf(c.kind).width; }
     else if (d.spot) {
       if (d.spot === "mid") {
-        const was = !!conf.mid;
-        if (setMid(conf, was ? null : 0)) toast(was ? "중문을 뺐어요" : "중문을 달았어요 · 끌어서 옮길 수 있어요");
+        const was = !!conf.mid; S.tab = was ? S.tab : "mid";
+        if (setMid(conf, was ? null : 0)) { if (!was) conf.fid = "mid"; toast(was ? "중문을 뺐어요" : midOf(conf.mid).label + " 중문을 달았어요 · 아래에서 종류를 바꿀 수 있어요"); }
         else { S.conf[keyOf(S.type, S.room)] = JSON.parse(S.hist[keyOf(S.type, S.room)].pop()); toast("중문 자리에 있는 가구를 먼저 옮겨 주세요"); }
       }
       else {
@@ -6951,12 +7082,7 @@ return api;
   const eul = (s) => s + ((s.charCodeAt(s.length - 1) - 44032) % 28 ? "을" : "를");
   function addByTap(kind) {        // 상자의 장을 끌지 않고 누르기만 했을 때: 고른 벽 빈자리에 붙임
     if (FREE[kind] || WHO[kind]) return addFree(kind); confOf().fid = null;
-    if (kind === "mid") {
-      const conf = confOf(), k = keyOf(S.type, S.room);
-      if (conf.mid) return toast("중문은 이미 달려 있어요 · 도면에서 끌어 옮기세요");
-      remember(conf); if (setMid(conf, 0)) return toast("중문을 달았어요 · 끌어서 옮길 수 있어요");
-      S.conf[k] = JSON.parse(S.hist[k].pop()); return toast("중문 자리에 있는 가구를 먼저 옮겨 주세요");
-    }
+    if (kind === "mid") { S.tab = "mid"; return; }        // 종류 고르는 칸을 연다
     const R = curRoom(), conf = confOf(), n = newCloset(R, conf.sel, kind), work = freeze(R, cloneConf(conf));
     if (BEDS[kind]) {
       const before = JSON.stringify(conf), had = work.items.filter((i) => BEDS[i.kind]);
@@ -7001,7 +7127,7 @@ return api;
     else if (it) dragStart(e, { mode: "move", id: Number(it.dataset.item), el: stage });
     else if (S.z.k > 1.01) dragStart(e, { mode: "pan", el: stage, zx: S.z.x, zy: S.z.y });
   });
-  pal.addEventListener("pointerdown", (e) => { const b = e.target.closest("[data-add]"); if (b) dragStart(e, b.dataset.add === "mid" ? { mode: "mid", fresh: true, el: pal } : FREE[b.dataset.add] || WHO[b.dataset.add] ? { mode: "free", fresh: true, kind: b.dataset.add, el: pal } : { mode: "new", kind: b.dataset.add, el: pal }); });
+  pal.addEventListener("pointerdown", (e) => { const b = e.target.closest("[data-add]"); if (b) dragStart(e, b.dataset.add === "mid" ? { mode: "mid", fresh: true, mk: b.dataset.mk || S.mk || "s3", el: pal } : FREE[b.dataset.add] || WHO[b.dataset.add] ? { mode: "free", fresh: true, kind: b.dataset.add, el: pal } : { mode: "new", kind: b.dataset.add, el: pal }); });
   [stage, pal].forEach((el) => el.addEventListener("touchmove", (e) => { if ((D || P2 || e.touches.length > 1) && e.cancelable) e.preventDefault(); }, { passive: false }));
   stage.addEventListener("touchstart", (e) => { if (e.touches.length > 1 && e.cancelable) e.preventDefault(); }, { passive: false });
   stage.addEventListener("gesturestart", (e) => e.preventDefault());
@@ -7022,8 +7148,8 @@ return api;
     const m = stage.querySelector("svg > g").getScreenCTM(); D.inv = m.inverse(); D.u = 1 / Math.hypot(m.a, m.b);       // u = 화면 1px 의 mm
     if (D.mode === "mid") {        // 끊어진 장을 이어 놓은 상태에서 시작해, 옮긴 자리에서 다시 나눈다
       if (D.fresh) { D.up0 = R.zones[R.zones.length - 1].y; D.p0 = { y: 0 }; } else { D.up0 = work.mid.up; D.p0 = new DOMPoint(D.x0, D.y0).matrixTransform(D.inv); }
-      uncut(R, work); D.spots = midSpots(work.items);
-      if (!D.fresh) pal.classList.add("trash"); ghost.textContent = "중문"; ghost.hidden = !D.fresh; return;
+      D.m0 = Object.assign({ k: D.mk || "s3" }, work.mid, D.mk ? { k: D.mk } : {}); uncut(R, work); D.spots = midSpots(work.items);
+      if (!D.fresh) pal.classList.add("trash"); ghost.textContent = MIDS[midK(D.m0)].label + " 중문"; ghost.hidden = !D.fresh; return;
     }
     if (D.mode === "free") {
       const all = work.free || [], w = !D.fresh && WK.get(D.id); if (w) { Object.assign(all.find((q) => q.id === D.id), { x: w.st.x, y: w.st.y, r: Math.round(w.st.r) }); WK.delete(D.id); }
@@ -7063,7 +7189,7 @@ return api;
       const gone = !D.fresh && inBox(pal, D.last), st = close(D.spots.stick), up = Math.abs(st - want) < CONFIG.snapPx * D.u ? st : close(D.spots.list);
       pal.classList.toggle("hot", gone);
       if (!gone && !isFinite(up)) return;
-      const v = { sel: W.sel, id: W.id, items: W.items.map((i) => Object.assign({}, i)), mid: gone ? null : { up } }, Q = curRoom(v);
+      const v = { sel: W.sel, id: W.id, items: W.items.map((i) => Object.assign({}, i)), mid: gone ? null : Object.assign({}, D.m0, { up }), fid: gone ? null : "mid", free: confOf().free || [] }, Q = curRoom(v);
       if (!gone) v.items = cutMid(Q, v.items);
       if (up === st && up !== D.snap && navigator.vibrate) { try { navigator.vibrate(10); } catch (x) { /* 지원 안 함 */ } }
       D.snap = up; D.drop = Object.assign(v, { gone, isMid: true }); renderStage(Q, layout(Q, v), v); return;
@@ -7151,8 +7277,8 @@ return api;
     if (ok && d.drop) {
       const conf = confOf(); remember(conf);
       if (d.mode === "free") { conf.free = d.drop.free; conf.fid = d.drop.fid; if (d.drop.gone) toast(eul(freeK(d.c).label) + " 뺐어요 · 되돌리기로 다시 놓을 수 있어요"); else if (d.fresh && WHO[d.kind]) toast(freeK(d.c).label + " · 누르면 걸어 다녀요"); return render(); }
-      conf.fid = null; conf.items = d.drop.items; conf.sel = d.drop.sel; conf.id = d.drop.id; if (d.drop.isMid) conf.mid = d.drop.mid; freeze(curRoom(), conf);
-      if (d.drop.isMid) { if (!conf.items.some((i) => i.id === conf.id)) pick(conf, conf.sel); if (d.drop.gone) toast("중문을 뺐어요 · 되돌리기로 다시 놓을 수 있어요"); else if (d.fresh) toast("중문을 달았어요 · 끌어서 옮길 수 있어요"); }
+      conf.fid = null; conf.items = d.drop.items; conf.sel = d.drop.sel; conf.id = d.drop.id; if (d.drop.isMid) { conf.mid = d.drop.mid; if (d.mk) S.mk = d.mk; } freeze(curRoom(), conf);
+      if (d.drop.isMid) { if (!conf.items.some((i) => i.id === conf.id)) pick(conf, conf.sel); if (d.drop.gone) toast("중문을 뺐어요 · 되돌리기로 다시 놓을 수 있어요"); else { conf.fid = "mid"; if (d.fresh) toast(midOf(conf.mid).label + " 중문을 달았어요 · 끌어서 옮길 수 있어요"); } }
       else if (d.drop.gone) { pick(conf, conf.sel); toast((d.bed ? "침대를" : "장을") + " 뺐어요 · 되돌리기로 다시 놓을 수 있어요"); }
       else if (d.drop.push) { if (d.drop.push.moved.length || d.drop.push.cut) toast(pushSay(d.drop.push)); }
       else if (d.drop.split) toast("옆 장을 줄이고 끼워 넣었어요");
@@ -7179,8 +7305,14 @@ return api;
   document.addEventListener("pointerup", (e) => { if (D && e.pointerId === D.pid) { D.last = e; dragEnd(true); } });
   document.addEventListener("pointercancel", (e) => { if (D && e.pointerId === D.pid) dragEnd(false); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && D) dragEnd(false); });
+  // 중문 그림표 (위에서 본 모양)
+  const ico = (s) => `<svg viewBox="0 0 48 20" aria-hidden="true"><path d="M1 3V17M47 3V17" stroke="#3d4759" stroke-width="2.4"/><g fill="none" stroke="#2c6e8f" stroke-width="2">${s}</g></svg>`, MICO = {
+    s3: ico('<path d="M3 7H18M16 10H32M30 13H45"/>'), s4: ico('<path d="M3 5.5H15M13 8.5H25M23 11.5H35M33 14.5H45"/>'), one: ico('<path d="M3 8H25" stroke="#9db9c8"/><path d="M23 12H45"/>'), swing: ico('<path d="M3 5H25" stroke="#9db9c8"/><path d="M45 5V18"/><path d="M27 5A17 13 0 0 0 45 18" stroke-width="1" stroke-dasharray="2 2"/>'),
+    duo: ico('<path d="M4 4V17M44 4V17"/><path d="M4 17A20 13 0 0 0 24 4A20 13 0 0 0 44 17" stroke-width="1" stroke-dasharray="2 2"/>'), asym: ico('<path d="M4 4V18M44 4V11"/><path d="M4 18A27 14 0 0 0 31 4A13 7 0 0 0 44 11" stroke-width="1" stroke-dasharray="2 2"/>'), fold: ico('<path d="M3 5L13 14L23 5L33 14L43 5"/>'),
+    pocket: ico('<path d="M2 10H24" stroke="#3d4759" stroke-width="7"/><path d="M24 10H45"/>'), gate: ico('<path d="M2 10H11M37 10H46" stroke="#3d4759" stroke-width="7"/><path d="M12 7H36M12 13H36" stroke-width="1" stroke-dasharray="2 2"/>') };
   const chips = (o) => Object.entries(o).map(([k, K]) => `<button type="button" data-add="${k}"><i style="background:${COL[k]}"></i>${esc(K.label.replace(/ (자리|침대)$/, ""))}</button>`).join("");
-  $("palGrid").innerHTML = chips(Object.assign({}, KINDS, EXTRAS)).replace(/data-add="(\w+)"(.*?)<\/button>/g, 'data-add="$1"$2<small class="num" data-def="$1"></small></button>') + '<button type="button" data-add="mid" id="palMid"><i class="mid-i"></i>중문<small>3연동</small></button>'; $("palBeds").innerHTML = chips(BEDS);
+  $("palGrid").innerHTML = chips(Object.assign({}, KINDS, EXTRAS)).replace(/data-add="(\w+)"(.*?)<\/button>/g, 'data-add="$1"$2<small class="num" data-def="$1"></small></button>') + '<button type="button" data-add="mid" id="palMid"><i class="mid-i"></i>중문<small>${Object.keys(MIDS).length}종 고르기</small></button>'.replace("${Object.keys(MIDS).length}", Object.keys(MIDS).length);
+  $("palMids").innerHTML = Object.entries(MIDS).map(([k, K]) => `<button type="button" data-add="mid" data-mk="${k}">${MICO[k]}${esc(K.label)}<small>${esc(K.small)}</small></button>`).join(""); $("palBeds").innerHTML = chips(BEDS);
   const chip2 = (o) => Object.entries(o).map(([k, K]) => `<button type="button" data-add="${k}"><i style="background:${COL[k] || FCOL[k]}"></i>${esc(K.label)}<small class="num" data-def="${k}"></small></button>`).join("");
   $("palMore").innerHTML = chip2(MORE); $("palFree").innerHTML = chip2(FREE);
   const FACES = {"w":"data:image/jpeg;base64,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","m":"data:image/jpeg;base64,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"};
@@ -7221,7 +7353,7 @@ return api;
         t(104, y + 30, `${nameOf(it)}  ${dimText(it)}`, 30, 'font-weight="700" fill="#1c2635"'); t(104, y + 62, whereOf(R, it), 23, 'fill="#6f7a8a"'); y += 82;
       });
       fr.forEach((q, n) => { const K = freeK(q); P.push(`<circle cx="66" cy="${y + 32}" r="22" fill="#b3372b"/>`); t(66, y + 42, items.length + n + 1, 27, 'text-anchor="middle" font-weight="700" fill="#fff"'); t(104, y + 30, K.who ? `${K.label}  어깨 폭 ${fmt(K.w)}${S.unit}` : `${K.label}  ${fmt(K.w)} × ${fmt(K.d)}${K.flat ? "" : ` × 높이 ${fmt(K.h)}`}${S.unit}`, 30, 'font-weight="700" fill="#1c2635"'); t(104, y + 62, freeAt(R, q), 23, 'fill="#6f7a8a"'); y += 82; });
-      if (midSeen(R)) { t(104, y + 30, `중문(3연동)  문틀 폭 ${plain(R.mid.len)}`, 30, 'font-weight="700" fill="#1c2635"'); y += 52; }
+      if (midSeen(R)) { const G = midGeo(R, items, fr), nm = midName(R.mid); t(104, y + 30, `중문 ${G.K.full}  문틀 폭 ${plain(R.mid.len)}`, 30, 'font-weight="700" fill="#1c2635"'); t(104, y + 62, `지나는 폭 ${plain(G.pass)}${nm ? " · " + nm : ""}`, 23, 'fill="#6f7a8a"'); y += 82; }
       if (!items.length && !fr.length) { t(44, y + 32, "놓은 가구 없음", 28, 'fill="#6f7a8a"'); y += 52; }
       t(44, y + 36, (R.mine ? "내가 잰 방 크기 기준" : "예시 수치 기준") + " · 제작 전 실측이 필요합니다", 22, 'fill="#6f7a8a"'); y += 64;
     }
@@ -7246,11 +7378,16 @@ return api;
   ];
   const finOf = (L, k) => (BEDS[k] ? L.bed : k === "powder" || k === "vanity" ? L.pow : ["hinged", "sliding", "drawer", "night", "tv", "island"].includes(k) ? L.door : KINDS[k] || k === "desk" || k === "book" ? L.rack : "");
   const lookOf = (it) => (LOOK[it.c.kind] ? LOOK[it.c.kind](it) : it.K.look || "");
+  // 중문 한 줄: 고른 유리·틀이 있으면 그것으로, 없으면 스타일에 맞춘 마감으로
+  function midPrompt(R, G, L) {
+    const m = R.mid, side = G.K.side ? `, ${G.K.side}은 그림에서 ${G.side === "a" ? "왼쪽" : "오른쪽"}` : "", fin = G.k === "gate" ? "가벽은 방 벽과 같은 마감" : m.gl || m.fr ? `${m.fr ? MFR[m.fr][1] : "스타일에 맞춘 얇은 프레임"}, ${MGL[m.gl || "clear"][1]}` : L.mid;
+    return `- ${G.k === "gate" ? "드레스룸 입구" : "중문"}: ${G.K.look}, 전체 폭 ${plain(m.len)}${side}, ${fin}`;
+  }
   function capPrompt() {
     const R = curRoom(), items = capItems(R), fr = capFree(R), ppl = fr.filter((q) => WHO[q.kind]), d3 = cap.view === "3d", inner = d3 && RV.on && ["eye", "walk"].includes(RV.mode), nm = { door: "방문", bath: "욕실 문", win: "창", balc: "발코니 창" }, L = LOOKS.find((l) => l.id === cap.look);
     const op = R.zones.flatMap((z, i) => !seenZ(R, z) ? [] : z.op.filter((g) => nm[g.t]).map((g) => `- ${nm[g.t]}: ${wname(R, i + g.wall)}, 폭 ${plain(g.len)}, ${DN(isH(g.wall) ? "W" : "N")} 끝에서 ${plain(g.at)}`));
     return [`첨부한 그림은 아파트 ${here()}의 가구 배치를 그린 ${d3 ? "3D 그림" : "위에서 내려다본 평면도"}입니다. 이 배치를 그대로 살려 "${L.name}" 스타일의 실제 인테리어 사진처럼 바꿔 주세요.`, "",
-      "[방 크기 · 가로×세로]", "- " + roomText(R), ...op, ...(midSeen(R) ? [`- 중문: 유리 3연동 슬라이딩, 문틀 폭 ${plain(R.mid.len)}, ${L.mid}`] : []), "",
+      "[방 크기 · 가로×세로]", "- " + roomText(R), ...op, ...(midSeen(R) ? [midPrompt(R, midGeo(R, items, fr), L)] : []), "",
       cap.size ? "[가구 · 그림의 번호와 같음]" : "[가구]", ...(items.length ? items.map((it, n) => `${n + 1}. ${nameOf(it)}: ${whereOf(R, it)}, ${dimText(it)}${it.K.bed ? "" : `, 앞에 남는 폭 ${plain(it.aisle)}`}${lookOf(it) ? "\n   모양: " + lookOf(it) : ""}${finOf(L, it.c.kind) ? "\n   마감: " + finOf(L, it.c.kind) : ""}`) : fr.length ? [] : ["- 없음 (빈 방)"]),
       ...fr.map((q, n) => { const K = freeK(q); return `${items.length + n + 1}. ${K.who ? "사람" : K.label}: ${freeAt(R, q)}, ${K.who ? `키 ${plain(K.h)}\n   모습: ${LOOKW[q.kind]}` : `폭 ${fmt(K.w)} × 깊이 ${fmt(K.d)}${K.flat ? "" : ` × 높이 ${fmt(K.h)}`}${S.unit}\n   모양: ${K.look}`}`; }), "",
       "[꼭 지킬 것]", "- 가구의 종류, 개수, 위치, 크기 비율과 문·창의 위치를 바꾸지 말고, 목록에 없는 큰 가구를 더하지 마세요.",
@@ -7310,7 +7447,7 @@ return api;
     else if (e.target.id === "resetEdit") { delete mine[keyOf(S.type, S.room)]; saveMine(); S.editing = false; render(); toast("원래 값으로 돌렸어요"); }
   });
   $("editForm").addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.matches("input")) { e.preventDefault(); saveForm(); } });
-  $("sizeGo").addEventListener("click", () => { const e = $("sizeStep"); if (e) e.scrollIntoView({ behavior: "smooth", block: "center" }); });
+  $("sizeGo").addEventListener("click", () => { const e = $(confOf().fid === "mid" ? "midStep" : "sizeStep"); if (e) e.scrollIntoView({ behavior: "smooth", block: "center" }); });
   // 숫자를 고치면 바로 반영. 화면을 다시 그리는 것은 누르던 손가락을 뗀 뒤에 (다른 버튼을 바로 눌러도 그 누름이 살아 있게)
   let held = false;
   document.addEventListener("pointerdown", () => { held = true; }, true);
@@ -7353,7 +7490,7 @@ return api;
     <h4>안방·드레스룸 따로 보기</h4><dl><dd>공간에서 안방이나 드레스룸을 누르면 그 부분만 잘라 크게 보여 주고, 가구도 그 안에만 놓입니다. 드레스룸은 욕실 문이 있는 곳까지입니다(99타입은 파우더룸 포함). 세 화면은 같은 방이라, 드레스룸에 놓은 장은 안방+드레스룸에도 그대로 보입니다.</dd></dl>
     <h4>더 넣기와 크기 고치기</h4><dl><dd>벽이 이미 차 있어도 장 버튼을 누르거나 그 장 위로 끌어다 놓으면, 있던 장을 줄이고 옆에 끼워 넣습니다. 종류만 바꾸려면 그 장을 누르고 "종류 바꾸기"에서 고르세요. 배치 모양과 11자 조합은 빈자리만 채우고, 직접 놓거나 고친 가구는 "빼기"·초기화를 누르거나 상자로 끌어올 때만 없어집니다. 놓은 가구를 누르면 길이·폭·깊이·높이를 숫자로 고칠 수 있고, 넓힐 자리가 없으면 맞닿은 옆 장이 그만큼 줄어듭니다. 중문은 자리를 숫자로 옮길 수 있습니다(폭은 벽에서 벽까지라 자동). 고친 크기는 화면을 새로 열면 처음 값으로 돌아갑니다.</dd></dl>
     <h4>끌어서 옮기기</h4><dl><dd>도면의 장을 잡고 끌면 가까운 벽에 붙고, 벽 모서리·옆 장·문 자리 경계에서 착 달라붙습니다. 고른 장의 양 끝 동그라미를 끌면 길이가 바뀝니다. 아래 상자에서 새 장을 끌어다 놓을 수 있고, 장을 그 상자로 끌어오면 빠집니다. 방문이 열리는 자리와 욕실 문 앞에는 놓이지 않고, 가구끼리도 겹치지 않습니다.</dd></dl>
-    <h4>욕실 앞 파우더장·중문·스타일러</h4><dl><dd>안방과 욕실 문 사이 자리에 넣고 뺄 수 있습니다. 파우더장과 스타일러는 욕실 문 맞은편 벽에 놓이고, 그 벽의 장은 남는 길이로 줄어듭니다. 자리가 조금 모자라면 옆 가구를 필요한 만큼만 옮겨서 넣고, 그래도 모자라면 파우더장 폭을 600mm까지 줄여 넣습니다. 중문은 안방 입구에 달리고, 도면에서 위아래로 끌면 드레스룸 쪽으로 옮겨집니다(욕실 문 앞은 비켜서 붙습니다). 중문이 지나가는 벽의 장은 두 개로 나뉘고, 옮기면 다시 이어집니다. 분양 상태에는 중문이 없으니 문틀·바닥 레일과 콘센트 위치는 시공 업체에 확인하세요.</dd></dl>
+    <h4>욕실 앞 파우더장·중문·스타일러</h4><dl><dd>안방과 욕실 문 사이 자리에 넣고 뺄 수 있습니다. 파우더장과 스타일러는 욕실 문 맞은편 벽에 놓이고, 그 벽의 장은 남는 길이로 줄어듭니다. 자리가 조금 모자라면 옆 가구를 필요한 만큼만 옮겨서 넣고, 그래도 모자라면 파우더장 폭을 600mm까지 줄여 넣습니다. 중문은 '중문' 칸의 9가지(3연동·4연동·원슬라이딩·여닫이·양개·비대칭 양개·폴딩도어·포켓도어·아치 입구) 가운데 골라 안방 입구에 답니다. 달린 뒤 종류·유리·틀 색·여는 쪽을 바꿀 수 있고, 문이 열리면서 가구에 걸리면 빨갛게 알려 줍니다. 문짝 크기는 벽 사이 폭에 맞춰 나눈 예시이고, 여는 쪽은 고르지 않으면 가장 넓게 지나는 쪽으로 맞춰집니다. 도면에서 위아래로 끌면 드레스룸 쪽으로 옮겨집니다(욕실 문 앞은 비켜서 붙습니다). 중문이 지나가는 벽의 장은 두 개로 나뉘고, 옮기면 다시 이어집니다. 분양 상태에는 중문이 없으니 문틀·바닥 레일과 콘센트 위치는 시공 업체에 확인하세요.</dd></dl>
     <h4>안방 침대</h4><dl><dd>싱글·슈퍼싱글·퀸·킹을 안방으로 끌어다 놓고, 방 안 어디로든 옮길 수 있습니다. 벽·장·다른 침대 가까이 가면 착 붙습니다. 고른 침대의 ↻를 누르면 90도 돌아갑니다. 방문이 열리는 자리와 다른 가구 위에는 놓이지 않고, 발코니 창·드레스룸 입구를 막으면 아래에 알려 줍니다. 침대 버튼을 한 번 더 누르면 두 번째 침대가 나란히 놓입니다. 크기는 예시라 쓰실 침대 프레임 크기를 확인하세요.</dd></dl>
     <h4>가구와 소품</h4><dl><dd>'가구' 칸의 서랍장·화장대·협탁·책상·책장·행거·전신거울·TV장·소파는 벽에 붙고, '소품' 칸의 암체어·스툴·아일랜드장·러그·장스탠드 같은 것은 방 안 아무 데나 놓입니다. 고른 뒤 아래에서 크기를 바꾸거나 90도 돌릴 수 있습니다. 러그만 다른 가구 밑에 깔리고 나머지는 겹치지 않습니다. 방이 꽉 차서 비킬 자리가 없으면 놓이지 않습니다.</dd></dl>
     <h4>사람 세워 보기 · 걷기</h4><dl><dd>'사람' 칸에서 여자(162cm)나 남자(180cm)를 놓고 누르면 방 안을 걸어 다닙니다. 바닥의 띠가 어깨가 지나가는 폭입니다. 초록은 여유, 주황은 어깨가 스치는 곳, 빨강은 어깨가 걸려 옆으로 돌아서야 하는 곳이고, 그 자리의 폭이 숫자로 나옵니다. 3D에서 '따라 걷기'를 누르면 등 뒤에서 어깨를 보며 따라가고, 한 번 더 누르면 그 사람 눈높이로 봅니다. 두 사람이 마주치면 넓은 곳에서 한 사람이 비켜 줍니다. 키와 어깨 폭은 보통 체격의 예시라 우리 가족 크기로 고쳐 쓰세요. 사람은 그림으로 만든 가상 인물입니다.</dd></dl>
